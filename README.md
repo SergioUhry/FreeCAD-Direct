@@ -2,11 +2,13 @@
 
 Workbench para FreeCAD voltada a modelagem direta, criação e edição de peças, posicionamento, linhas guia, medição e matrizes.
 
-**Versão declarada no pacote:** 0.9.12  
-**Revisão de referência:** código do commit `1349efc`, de 20/10/2026  
+**Versão:** 0.9.13
+
 **Ambiente de referência:** FreeCAD 1.1.3 no Linux
 
-Este manual descreve o estado do código dessa revisão, incluindo as atualizações de Parâmetros, conversão paramétrica para Body e Matriz Leve posteriores à publicação original da versão 0.9.12. O número do pacote não foi alterado por esta revisão documental.
+**Licença:** LGPL-2.1-or-later
+
+Este manual corresponde ao conjunto de comandos da versão 0.9.13, incluindo gerenciamento de visibilidade por peça e por ramo da árvore. Consulte o [histórico de versões](CHANGELOG.md) para identificar as alterações entre publicações.
 
 ## Objetivo
 
@@ -31,6 +33,8 @@ A Direct reúne ferramentas para acelerar tarefas de modelagem e montagem manten
   - [Linha Guia](#linha-guia)
   - [Snap Cruzamento de Guias](#snap-cruzamento-de-guias)
   - [Peça pelas Guias](#peça-pelas-guias)
+  - [Isolar ou Restaurar Peça](#isolar-ou-restaurar-peça)
+  - [Mostrar Ramo](#mostrar-ramo)
   - [Medidor XYZ Pro](#medidor-xyz-pro)
   - [Matriz Leve](#matriz-leve)
   - [Matriz de Furação](#matriz-de-furação)
@@ -209,6 +213,8 @@ Antes de iniciar um comando, confirme o documento ativo e finalize diálogos de 
 | Linha Guia | Uma aresta reta ou guia | Guia paralela com distância definida no 3D |
 | Snap Cruzamento de Guias | Ativação pelo botão | Captura exclusiva de cruzamentos válidos |
 | Peça pelas Guias | Quatro guias coplanares em dois pares paralelos | Novo Body e Sketch, com abertura do Pad |
+| Isolar ou Restaurar Peça | Uma face, objeto, Body ou Part | Isolamento temporário da peça; segundo acionamento restaura a visibilidade anterior |
+| Mostrar Ramo | Acione o botão ou F8; escolha um Part, Body ou Array na árvore | Exibe os sólidos finais do ramo e oculta os demais elementos |
 | Medidor XYZ Pro | Dois elementos para medir | Distância 3D e componentes X/Y/Z |
 | Matriz Leve | Uma peça ou matriz | Repetições por vínculos ou par oposto |
 | Matriz de Furação | Hole/Pocket atual ou matriz existente | Repetição conjunta de cortes |
@@ -660,6 +666,50 @@ A ferramenta rejeita configurações em que as quatro guias não formem dois par
 
 ---
 
+### Isolar ou Restaurar Peça
+
+Permite examinar uma peça sem a interferência visual dos demais componentes do documento. A operação registra o estado de visibilidade anterior para possibilitar sua restauração na mesma sessão.
+
+**Como usar**
+
+1. Selecione uma face, um objeto, um `PartDesign::Body` ou um `App::Part`.
+2. Execute **Isolar / Restaurar Peça**. O componente correspondente permanece visível, juntamente com os contêineres necessários para exibi-lo.
+3. Trabalhe na peça isolada.
+4. Execute o comando novamente, mesmo sem uma seleção ativa, para restaurar a visibilidade anterior.
+
+Ao selecionar uma operação interna de Part Design, como Pad ou Pocket, o comando identifica o Body correspondente. A ferramenta não modifica geometria, vínculos nem posicionamentos.
+
+**Limites:** a restauração depende do estado temporário mantido durante a sessão do FreeCAD. Evite salvar o projeto enquanto a vista estiver isolada, caso não queira persistir as alterações de visibilidade. A restauração não desfaz edições geométricas realizadas durante o isolamento.
+
+---
+
+### Mostrar Ramo
+
+Exibe a estrutura selecionada na árvore do modelo e seus sólidos finais, mantendo ocultos outros ramos e elementos auxiliares. É indicado para documentos com muitos conjuntos, Bodies e matrizes.
+
+**Como usar**
+
+1. Clique em **Mostrar ramo (Part / Body / Array)** ou pressione `F8`.
+2. Clique no item desejado **na árvore do modelo**: um `App::Part`, um `PartDesign::Body` ou uma matriz compatível.
+3. A ferramenta exibe os contêineres ancestrais e os sólidos pertencentes ao ramo escolhido.
+4. Para exibir outro ramo, acione o comando novamente e escolha o novo item.
+
+Se o usuário clicar em uma operação interna, como Pad ou Pocket, o comando procura seu Body. Quando o alvo é um Part de montagem, os Parts e Bodies descendentes também são processados.
+
+**Comportamento**
+
+- Os Bodies são apresentados em modo de exibição `Through`, com a operação final (`Tip`) visível.
+- Sketches, planos, eixos, origens e outras referências construtivas não são exibidos como resultados da operação.
+- A seleção é limpa após a execução, permitindo continuar a modelagem sem um destaque persistente.
+- Um segundo acionamento do botão ou `F8` **antes de selecionar o alvo**, ou a tecla `Esc`, cancela a espera por seleção.
+- Um clique em item incompatível não abre uma caixa modal; o comando permanece aguardando um alvo válido.
+
+O atalho `F8` pode conflitar com atalhos personalizados ou de outras bancadas. Nesse caso, configure outro em **Ferramentas → Personalizar → Teclado**.
+
+**Atenção:** Mostrar Ramo altera propriedades de visibilidade e não registra automaticamente uma cópia do estado anterior. Para isolamento temporário com restauração, utilize **Isolar / Restaurar Peça**. Nenhum desses comandos modifica a geometria do documento.
+
+---
+
 ### Medidor XYZ Pro
 
 ![Distância espacial de 500 mm com componentes de 300 mm e 400 mm no plano XY.](docs/images/medidor-xyz.svg)
@@ -929,6 +979,13 @@ A geometria do Sketch é obtida das posições das guias no momento da criação
 4. Use **Medidor XYZ Pro** para conferir o espaço entre conjuntos.
 5. Organize as peças com **Mover na Árvore**, preservando sua posição global.
 
+### Navegação em projetos com muitos conjuntos
+
+1. Selecione o Part principal e use **Mostrar Ramo** para recuperar a visualização dos seus componentes finais.
+2. Para trabalhar apenas em um subconjunto, execute o comando novamente e clique no Body ou Part correspondente na árvore.
+3. Para uma inspeção temporária com retorno exato à visibilidade anterior, prefira **Isolar / Restaurar Peça**.
+4. Antes de salvar o documento, confira quais componentes devem permanecer visíveis ao reabrir o projeto.
+
 ## Diagnóstico e limitações
 
 | Situação | Verificação ou procedimento |
@@ -952,6 +1009,11 @@ A geometria do Sketch é obtida das posições das guias no momento da criação
 | Matriz selecionada abre uma nova criação | O comando usa a matriz selecionada como origem de outra matriz; consulte as propriedades da existente na aba Dados |
 | Total da matriz diverge da intenção | Confira quantidade incluindo a origem, dimensão registrada, modo de entrada, eixo e intervalo lógico no caso do par oposto |
 | Matriz de Furação recusa a operação | Confira Hole/Pocket no mesmo Body, recurso anterior disponível e operação na posição atual do histórico |
+| Mostrar Ramo não reage ao clique | Acione o botão ou `F8` e clique no item da **árvore**, não apenas na geometria 3D; confira se o objeto é Part, Body, Array ou uma operação interna de Body |
+| Atalho `F8` executa outro comando | Remova o conflito ou personalize o atalho em Ferramentas → Personalizar → Teclado |
+| Planos e Sketches continuam ocultos após Mostrar Ramo | Comportamento intencional: a ferramenta exibe somente o resultado final e os contêineres necessários |
+| Componentes permaneceram ocultos após salvar | A visibilidade é propriedade do documento; para isolamento reversível, use Isolar / Restaurar Peça e restaure antes de salvar |
+| Isolar não restaura após reiniciar o FreeCAD | O estado de restauração é temporário; salve o projeto somente com a visibilidade desejada |
 | Erro após alterar uma peça | Recalcule e examine suportes e referências de faces/arestas das operações posteriores |
 
 A redução de vínculos externos em alguns comandos não elimina todas as dependências do documento. Perfis copiados são estáticos; vínculos de parâmetros e fontes paramétricas são associativos. Verifique qual comportamento está sendo usado antes de esperar que uma alteração se propague.
@@ -961,6 +1023,14 @@ O medidor e as cotas de conferência não substituem restrições dimensionais d
 Para comunicar um problema, informe a versão do FreeCAD, o sistema operacional, a revisão da Direct, a seleção utilizada, os passos para reprodução, o resultado esperado e a mensagem apresentada na Vista de relatório. Quando possível, inclua um documento mínimo que reproduza o comportamento.
 
 ## Atualizações documentadas
+
+### Versão 0.9.13 — 26/10/2026
+
+- **Mostrar Ramo:** seleção posterior ao acionamento, exibição de Parts, Bodies e Arrays com ancestrais necessários, preservando somente os resultados finais.
+- Modo `Through` para os Bodies exibidos, com as etapas internas de construção ocultas.
+- Atalho `F8` configurado para iniciar ou cancelar a escolha; `Esc` também cancela.
+- **Isolar / Restaurar Peça:** ferramenta de inspeção temporária que registra e restaura a visibilidade dos objetos durante a sessão ativa.
+- Manutenção do conjunto de comandos de modelagem, medição, posicionamento e matrizes da versão anterior.
 
 ### Revisão de referência de 20/10/2026
 
@@ -986,7 +1056,7 @@ A interface pública da bancada usa o nome **Direct**.
 
 Alguns nomes de propriedades, comandos e módulos internos anteriores são mantidos para preservar compatibilidade com documentos já criados. Esses identificadores não alteram o nome exibido da bancada.
 
-O pacote declara a versão 0.9.12 e tem FreeCAD 1.1+ como alvo. O ambiente usado como referência operacional nesta revisão é FreeCAD 1.1.3 no Linux. Isso não representa uma validação completa em todas as versões, sistemas operacionais ou estruturas de documento.
+O pacote declara a versão 0.9.13 e tem FreeCAD 1.1+ como alvo. O ambiente usado como referência operacional nesta revisão é FreeCAD 1.1.3 no Linux. Isso não representa uma validação completa em todas as versões, sistemas operacionais ou estruturas de documento.
 
 ## Licença
 

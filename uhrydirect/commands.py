@@ -13,6 +13,8 @@ from .position_piece import run as position_piece
 from .draw_on_face import run as draw_on_face
 from .convert_to_body import run as convert_to_body
 from .piece_from_guides import run as piece_from_guides
+from .isolar_peca import run as isolar_peca
+from .mostrar_ramo import iniciar_selecao as mostrar_ramo
 from .guide_intersection_snap import run_command as toggle_guide_snap, is_active as guide_snap_is_active
 from .guide_line import run as guide_line
 
@@ -25,6 +27,8 @@ COMMAND_IDS = {
     "draw_on_face": "UhryDirect_DrawOnFace",
     "convert_to_body": "UhryDirect_ConvertToBody",
     "piece_from_guides": "UhryDirect_PieceFromGuides",
+    "isolar_peca": "UhryDirect_IsolarPeca",
+    "mostrar_ramo": "UhryDirect_MostrarRamo",
     "guide_snap": "UhryDirect_GuideIntersectionSnap",
     "guide_line": "UhryDirect_GuideLine",
     "medidor_xyz": "Direct_MedidorXYZ",
@@ -218,6 +222,46 @@ class CmdPieceFromGuides:
         piece_from_guides()
 
 
+class CmdIsolarPeca:
+    def GetResources(self):
+        return {
+            "Pixmap": _icon("IsolarPeca.svg"),
+            "MenuText": "Isolar / Restaurar Peça",
+            "ToolTip": (
+                "Selecione uma face, Body ou Part e clique para isolar. "
+                "Clique outra vez, mesmo sem seleção, para restaurar "
+                "exatamente a visibilidade anterior."
+            ),
+        }
+
+    def IsActive(self):
+        # Restaurar nao precisa de selecao.
+        return App.ActiveDocument is not None
+
+    def Activated(self):
+        isolar_peca()
+
+
+class CmdMostrarRamo:
+    def GetResources(self):
+        return {
+            "Pixmap": _icon("MostrarRamo.svg"),
+            "MenuText": "Mostrar ramo (Part / Body / Array)",
+            "ToolTip": (
+                "Clique e depois escolha na arvore um Part, Body ou Array. "
+                "Abre a cadeia de pais e os solidos finais, sem referencias. "
+                "F8: iniciar/cancelar a escolha; Esc: cancelar."
+            ),
+            "Accel": "F8",
+        }
+
+    def IsActive(self):
+        return App.ActiveDocument is not None
+
+    def Activated(self):
+        mostrar_ramo()
+
+
 class CmdGuideLine:
     def GetResources(self):
         return {
@@ -350,6 +394,16 @@ def register_commands():
     Gui.addCommand(
         COMMAND_IDS["piece_from_guides"],
         CmdPieceFromGuides(),
+    )
+
+    Gui.addCommand(
+        COMMAND_IDS["isolar_peca"],
+        CmdIsolarPeca(),
+    )
+
+    Gui.addCommand(
+        COMMAND_IDS["mostrar_ramo"],
+        CmdMostrarRamo(),
     )
 
     Gui.addCommand(
