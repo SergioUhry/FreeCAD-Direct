@@ -4,12 +4,13 @@
   <description>Modelagem direta, linhas guia, posicionamento, medição e matrizes para FreeCAD.</description>
   <version>0.9.13</version>
   <date>2026-10-26</date>
-  <maintainer email="">Sergio Uhry</maintainer>
+  <maintainer email="sergioauhry@gmail.com">Sergio Uhry</maintainer>
   <license file="LICENSE">LGPL-2.1-or-later</license>
   <url type="repository" branch="main">https://github.com/SergioUhry/FreeCAD-Direct</url>
   <url type="readme">https://github.com/SergioUhry/FreeCAD-Direct/blob/main/README.md</url>
   <url type="bugtracker">https://github.com/SergioUhry/FreeCAD-Direct/issues</url>
   <icon>Resources/icons/Direct.svg</icon>
+  <depend>python3</depend>
   <content>
     <workbench>
       <name>Direct</name>
