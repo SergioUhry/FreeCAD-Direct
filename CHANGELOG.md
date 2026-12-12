@@ -2,6 +2,22 @@
 
 As alterações são apresentadas por versão, da mais recente para a mais antiga.
 
+## 0.10.0 — 12/12/2026
+
+### Novas ferramentas
+
+- **Recorte com Molde:** subtrai da peça 1 o espaço ocupado pela peça 2 sem consumir o molde.
+  A peça 1 continua sendo a mesma peça, apenas com o material removido, e a peça 2 permanece
+  inteira e independente. Não é criado objeto de resultado nem contêiner: a árvore continua
+  com as duas peças, ao contrário do boleano Corte do Part.
+- Peças `Part::Feature` são alteradas no próprio objeto; primitivas paramétricas são
+  substituídas por um sólido com o mesmo rótulo e a mesma posição.
+- Operação registrada no histórico de desfazer do FreeCAD.
+
+### Ajustes
+
+- Atualização de `DrawOnFace` e `PieceFromGuides` conforme a versão em uso na bancada.
+
 ## 0.9.13 — 26/10/2026
 
 ### Novas ferramentas
