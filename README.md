@@ -27,6 +27,7 @@ A Direct reúne ferramentas para acelerar tarefas de modelagem e montagem manten
   - [Extrudar Face](#extrudar-face)
   - [Desenhar na Face](#desenhar-na-face)
   - [Converter para Body](#converter-para-body)
+  - [Recorte com Molde](#recorte-com-molde)
   - [Mover por Pontos](#mover-por-pontos)
   - [Manipulador](#manipulador)
   - [Posicionar Peça](#posicionar-peça)
@@ -447,6 +448,18 @@ Bases paramétricas da revisão anterior podem receber os campos de dimensão ao
 Mantenha a Direct instalada ao reabrir documentos com essa base paramétrica. A forma salva no arquivo não substitui o módulo responsável por sua regeneração.
 
 ---
+
+### Recorte com Molde
+
+Subtração em que o **molde não é consumido** e nenhuma peça extra é criada.
+
+1. selecione a **peça 1** (a que perde material) e depois a **peça 2** (o molde), com Ctrl+clique;
+2. execute **Recorte com Molde**;
+3. confirme no diálogo qual é qual e se o molde deve ficar visível.
+
+A peça 1 continua sendo a mesma peça, apenas com o material removido; a peça 2
+fica inteira e independente. Não nasce objeto de resultado nem contêiner: a
+árvore do projeto continua com as duas peças.
 
 ### Mover por Pontos
 

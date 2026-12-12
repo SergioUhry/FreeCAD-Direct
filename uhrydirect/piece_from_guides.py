@@ -32,7 +32,7 @@ except ImportError:
         from PySide6 import QtWidgets
 
 
-VERSION = "0.2"
+VERSION = "0.2.1"
 GUIDE_FLAG = "UhryGuiaReferencia"
 DIRECT_GUIDE_FLAG = "DirectGuiaReferencia"
 TOL = 1e-7
@@ -330,7 +330,7 @@ def unique_label(doc, base):
     return f"{base}_{idx:02d}"
 
 
-def create_body_sketch(doc, guides, normal, corners):
+def create_body_sketch(doc, normal, corners):
     placement = visual_frame(normal, corners)
     _, local_points = order_corners_in_sketch(placement, corners)
 
@@ -343,18 +343,9 @@ def create_body_sketch(doc, guides, normal, corners):
     sketch.MapMode = "Deactivated"
     sketch.Placement = App.Placement()
 
-    # Registra a origem de forma textual, sem App::PropertyLink para evitar
-    # avisos de escopo do PartDesign.
-    try:
-        sketch.addProperty(
-            "App::PropertyStringList",
-            "UhryGuiasOrigem",
-            "Direct",
-            "Linhas Guia usadas para criar esta peça.",
-        )
-        sketch.UhryGuiasOrigem = [f"{g.Name} | {g.Label}" for g in guides]
-    except Exception:
-        pass
+    # Copia o contorno para geometria propria do Sketch. Nao se cria nenhuma
+    # referencia externa, suporte, expressao ou metadado de dependencia.
+    # A ferramenta continua abrindo o Pad nativo do PartDesign.
 
     # Garante z=0 no plano do Sketch e cria um contorno fechado.
     pts = [App.Vector(p.x, p.y, 0.0) for p in local_points]
@@ -437,7 +428,7 @@ def _execute():
 
     doc.openTransaction("Peça pelas Guias")
     try:
-        body, sketch = create_body_sketch(doc, guides, normal, corners)
+        body, sketch = create_body_sketch(doc, normal, corners)
         doc.recompute()
         doc.commitTransaction()
     except Exception:

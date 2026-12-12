@@ -400,3 +400,4 @@ def iniciar_selecao():
         cancelar_selecao()
         raise
     _status("Direct: clique na árvore em um Part, Body ou Array. Esc cancela.", 20000)
+

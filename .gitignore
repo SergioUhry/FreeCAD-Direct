@@ -1,26 +1,3 @@
-# Arquivos gerados pelo interpretador Python
 __pycache__/
 *.py[cod]
 .DS_Store
-
-# Ambientes locais e arquivos de apoio de editores
-.venv/
-venv/
-.idea/
-.vscode/
-
-# Saídas e arquivos temporários
-build/
-dist/
-*.log
-*.tmp
-*.bak
-
-# Projetos de teste e cópias de segurança do FreeCAD
-*.FCStd
-*.FCStd1
-*.FCBak
-
-# Pacotes de distribuição gerados localmente
-*.zip
-*.tar.gz

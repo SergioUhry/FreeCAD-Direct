@@ -3,6 +3,7 @@
 import FreeCAD as App
 import FreeCADGui as Gui
 import Part
+import Sketcher
 
 try:
     from PySide2 import QtCore
@@ -344,21 +345,98 @@ def _local_point_from_global(point, sketch_global_placement):
     return App.Vector(float(local.x), float(local.y), 0.0)
 
 
-def _add_construction_segment(sketch, p1, p2):
+def _add_construction_segment(sketch, p1, p2, segmentos=None):
+    """Copia uma linha como construção e registra suas extremidades locais."""
     if (p2 - p1).Length < 1.0e-6:
         return 0
-    sketch.addGeometry(Part.LineSegment(p1, p2), True)
+    indice = sketch.addGeometry(Part.LineSegment(p1, p2), True)
+    if segmentos is not None:
+        segmentos.append((indice, App.Vector(p1), App.Vector(p2)))
     return 1
 
 
-def adicionar_referencias_construcao(sketch, face_global, sketch_global_placement):
-    """Copia o contorno da face para o Sketch como geometria de construção.
+def _restringir_referencias(sketch, segmentos):
+    """Une vértices coincidentes e prende TODAS as referências ao plano XY.
 
-    Não usa External Geometry entre Bodies, porque o PartDesign bloqueia links
-    diretos desse tipo. As referências são cópias estáticas no sistema local do
-    novo Sketch, preservando a independência entre os Bodies.
+    A origem do Sketch (cruzamento X/Y) prende um dos vértices. Os outros
+    vértices são fixados por coordenadas locais próprias, nunca por links ou
+    geometrias externas. Assim as guias não 'fogem' ao fazer snap ou editar.
+    """
+    if not segmentos:
+        return 0
+
+    tolerancia = 1.0e-5  # mm; tolerância só para agrupar extremidades já iguais
+    vertices = []  # [ponto_representativo, [(indice_linha, posicao_inicio_ou_fim)]]
+
+    for indice, inicio, fim in segmentos:
+        for posicao, ponto in ((1, inicio), (2, fim)):
+            grupo = next(
+                (g for g in vertices if (g[0] - ponto).Length <= tolerancia),
+                None,
+            )
+            if grupo is None:
+                grupo = [App.Vector(ponto), []]
+                vertices.append(grupo)
+            grupo[1].append((indice, posicao))
+
+    restricoes = []
+    for ponto, extremos in vertices:
+        principal, posicao = extremos[0]
+
+        # Coincident real do Sketcher, não só linhas desenhadas no mesmo lugar.
+        for outro_indice, outra_posicao in extremos[1:]:
+            restricoes.append(
+                Sketcher.Constraint(
+                    "Coincident", principal, posicao, outro_indice, outra_posicao
+                )
+            )
+
+        # O canto (0,0) fica preso à origem interna, interseção dos eixos X/Y.
+        # -1, 1 é o ponto de origem do Sketcher.
+        if abs(ponto.x) <= tolerancia and abs(ponto.y) <= tolerancia:
+            restricoes.append(
+                Sketcher.Constraint("Coincident", principal, posicao, -1, 1)
+            )
+            continue
+
+        # Em cada vértice basta restringir um extremo: os Coincident acima
+        # propagam a restrição às demais linhas que chegam ao mesmo ponto.
+        # Para coordenadas zero, prende ao eixo correspondente em vez de criar
+        # cota de distância zero (que pode falhar no Sketcher).
+        if abs(ponto.x) <= tolerancia:
+            restricoes.append(
+                Sketcher.Constraint("PointOnObject", principal, posicao, -2)
+            )
+        else:
+            restricoes.append(
+                Sketcher.Constraint("DistanceX", principal, posicao, float(ponto.x))
+            )
+
+        if abs(ponto.y) <= tolerancia:
+            restricoes.append(
+                Sketcher.Constraint("PointOnObject", principal, posicao, -1)
+            )
+        else:
+            restricoes.append(
+                Sketcher.Constraint("DistanceY", principal, posicao, float(ponto.y))
+            )
+
+    if restricoes:
+        sketch.addConstraint(restricoes)
+
+    return len(restricoes)
+
+
+def adicionar_referencias_construcao(sketch, face_global, sketch_global_placement):
+    """Copia o contorno da face como construção TRAVADA no Sketch.
+
+    As linhas compartilham vértices coincidentes, o canto (0,0) fica preso ao
+    cruzamento XY e os outros pontos ficam presos a coordenadas locais.
+    Não cria ExternalGeometry, suporte externo, expressão nem vínculo com
+    a face ou o Body original.
     """
     total = 0
+    segmentos = []
 
     for edge in face_global.Edges:
         try:
@@ -372,13 +450,10 @@ def adicionar_referencias_construcao(sketch, face_global, sketch_global_placemen
         except Exception:
             pass
 
-        # A maioria das peças desta ferramenta é prismática: preserva linhas
-        # retas exatamente. Para curvas, aproxima com pequenos segmentos apenas
-        # como referência visual/de projeto.
         if len(verts) >= 2 and "line" in curve_name:
             p1 = _local_point_from_global(verts[0].Point, sketch_global_placement)
             p2 = _local_point_from_global(verts[-1].Point, sketch_global_placement)
-            total += _add_construction_segment(sketch, p1, p2)
+            total += _add_construction_segment(sketch, p1, p2, segmentos)
             continue
 
         try:
@@ -395,8 +470,13 @@ def adicionar_referencias_construcao(sketch, face_global, sketch_global_placemen
         ]
 
         for a, b in zip(local_pts, local_pts[1:]):
-            total += _add_construction_segment(sketch, a, b)
+            total += _add_construction_segment(sketch, a, b, segmentos)
 
+    restricoes = _restringir_referencias(sketch, segmentos)
+    App.Console.PrintMessage(
+        "[Direct - Desenhar na Face] {} referências, {} restrições internas "
+        "(coincidências, origem XY e coordenadas).\n".format(total, restricoes)
+    )
     return total
 
 

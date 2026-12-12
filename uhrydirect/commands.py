@@ -12,6 +12,7 @@ from .create_body_on_face import run as create_body_on_face
 from .position_piece import run as position_piece
 from .draw_on_face import run as draw_on_face
 from .convert_to_body import run as convert_to_body
+from .recorte_molde import run as recorte_molde
 from .piece_from_guides import run as piece_from_guides
 from .isolar_peca import run as isolar_peca
 from .mostrar_ramo import iniciar_selecao as mostrar_ramo
@@ -26,6 +27,7 @@ COMMAND_IDS = {
     "position_piece": "UhryDirect_PositionPiece",
     "draw_on_face": "UhryDirect_DrawOnFace",
     "convert_to_body": "UhryDirect_ConvertToBody",
+    "recorte_molde": "UhryDirect_RecorteMolde",
     "piece_from_guides": "UhryDirect_PieceFromGuides",
     "isolar_peca": "UhryDirect_IsolarPeca",
     "mostrar_ramo": "UhryDirect_MostrarRamo",
@@ -202,6 +204,26 @@ class CmdGuideIntersectionSnap:
         # Aceitamos esse argumento para permitir ligar/desligar o Snap Direct
         # inclusive durante um comando Draft ativo, como Mover por Pontos.
         return toggle_guide_snap(checked)
+
+
+class CmdRecorteMolde:
+    def GetResources(self):
+        return {
+            "Pixmap": _icon("RecorteMolde.svg"),
+            "MenuText": "Recorte com Molde",
+            "ToolTip": (
+                "Subtrai da peça 1 o espaço ocupado pela peça 2. A peça 1 continua "
+                "sendo a mesma peça, só modificada; a peça 2 (molde) fica intacta. "
+                "Selecione a peça 1 e depois a peça 2 (Ctrl+clique)."
+            ),
+        }
+
+    def IsActive(self):
+        return (App.ActiveDocument is not None
+                and len(Gui.Selection.getSelection()) >= 2)
+
+    def Activated(self):
+        recorte_molde()
 
 
 class CmdPieceFromGuides:
@@ -384,6 +406,11 @@ def register_commands():
     Gui.addCommand(
         COMMAND_IDS["convert_to_body"],
         CmdConvertToBody(),
+    )
+
+    Gui.addCommand(
+        COMMAND_IDS["recorte_molde"],
+        CmdRecorteMolde(),
     )
 
     Gui.addCommand(
