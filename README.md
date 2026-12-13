@@ -890,13 +890,25 @@ Use uma operação `Hole` ou `Pocket` que represente o primeiro furo/corte.
 
 **Parâmetros**
 
-- quantidade em X;
-- espaçamento em X;
-- quantidade em Y;
-- espaçamento em Y;
-- opção de centralizar a matriz em torno do primeiro furo.
+Para cada eixo (X e Y):
 
-Valores negativos de espaçamento invertem o sentido do eixo correspondente.
+- quantidade de furos;
+- distância, interpretada conforme o modo de preenchimento;
+- inversão do sentido.
+
+Modo de preenchimento, igual ao da Matriz Leve:
+
+| Modo | O que você informa | Passo calculado |
+|---|---|---|
+| Intervalo | distância centro a centro | o próprio valor |
+| Vão | folga entre as bordas dos furos | vão + tamanho do furo |
+| Total | distância entre o primeiro e o último centro | total ÷ (quantidade − 1) |
+
+O diálogo mostra, ao lado de cada eixo, o intervalo, o vão e o total resultantes
+enquanto você digita. O modo escolhido fica gravado na matriz e volta marcado
+quando ela é editada.
+
+Há também a opção de centralizar a matriz em torno do primeiro furo.
 
 **Comportamento**
 

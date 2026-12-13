@@ -26,6 +26,18 @@ doc = App.ActiveDocument
 
 
 class DialogoMatriz(QtWidgets.QDialog):
+    """Diálogo da matriz de furação com os mesmos modos da Matriz Leve.
+
+    Modos: intervalo (centro a centro), vão (folga entre furos) e total
+    (distância entre o primeiro e o último centro).
+    """
+
+    MODOS = [
+        "Preencher por intervalo",
+        "Preencher por vão",
+        "Preencher por total",
+    ]
+
     def __init__(
         self, nome_fonte, valores_iniciais=None,
         tamanho_furo_x=0.0, tamanho_furo_y=0.0, parent=None
@@ -35,49 +47,87 @@ class DialogoMatriz(QtWidgets.QDialog):
         self.tamanho_furo_x = float(tamanho_furo_x)
         self.tamanho_furo_y = float(tamanho_furo_y)
         self.setWindowTitle("Matriz de furacao leve X/Y")
-        self.setMinimumWidth(390)
+        self.setMinimumWidth(640)
 
         titulo = QtWidgets.QLabel(
             "Operacao selecionada: <b>{}</b>".format(nome_fonte)
         )
         explicacao = QtWidgets.QLabel(
             "O primeiro furo corresponde a X=0 e Y=0. "
-            "Valores negativos de espacamento invertem a direcao."
+            "Cada eixo pode ser preenchido por intervalo, por vao ou por total."
         )
         explicacao.setWordWrap(True)
 
-        self.quantidade_x = QtWidgets.QSpinBox()
-        self.quantidade_x.setRange(1, 1000)
-        self.quantidade_x.setValue(int(valores_iniciais.get("nx", 4)))
+        # ---- modo de preenchimento (igual a Matriz Leve) ----
+        self.modo = QtWidgets.QComboBox()
+        self.modo.addItems(self.MODOS)
+        try:
+            modo_salvo = int(valores_iniciais.get("modo", 0))
+        except Exception:
+            modo_salvo = 0
+        self.modo.setCurrentIndex(modo_salvo if modo_salvo in (0, 1, 2) else 0)
 
-        self.quantidade_y = QtWidgets.QSpinBox()
-        self.quantidade_y.setRange(1, 1000)
-        self.quantidade_y.setValue(int(valores_iniciais.get("ny", 3)))
+        # ---- grade por eixo ----
+        grade = QtWidgets.QGridLayout()
+        cabecalhos = ['Eixo', 'Furo', 'Quantidade', 'Distancia (mm)', 'Inverter',
+                      'Intervalo', 'Vao', 'Total']
+        self.cabecalho_distancia = QtWidgets.QLabel(cabecalhos[3])
+        for coluna, texto in enumerate(cabecalhos):
+            rotulo = self.cabecalho_distancia if coluna == 3 else QtWidgets.QLabel(texto)
+            grade.addWidget(rotulo, 0, coluna)
 
-        self.espacamento_x = QtWidgets.QDoubleSpinBox()
-        self.espacamento_x.setRange(-1000000.0, 1000000.0)
-        self.espacamento_x.setDecimals(3)
-        self.espacamento_x.setSuffix(" mm")
-        self.espacamento_x.setValue(float(valores_iniciais.get("dx", 100.0)))
+        self.quantidade = []
+        self.valor = []
+        self.inverter = []
+        self.resultados = []
 
-        self.espacamento_y = QtWidgets.QDoubleSpinBox()
-        self.espacamento_y.setRange(-1000000.0, 1000000.0)
-        self.espacamento_y.setDecimals(3)
-        self.espacamento_y.setSuffix(" mm")
-        self.espacamento_y.setValue(float(valores_iniciais.get("dy", 100.0)))
+        for linha, eixo in enumerate(("X", "Y")):
+            t = self.tamanho_furo_x if eixo == "X" else self.tamanho_furo_y
+            quantidade_padrao = 4 if eixo == "X" else 3
+            qtd = QtWidgets.QSpinBox()
+            qtd.setRange(1, 1000)
+            qtd.setValue(int(valores_iniciais.get("nx" if eixo == "X" else "ny",
+                                                  quantidade_padrao)))
+
+            passo_salvo = valores_iniciais.get("dx" if eixo == "X" else "dy")
+            if passo_salvo is None:
+                passo_salvo = 100.0 if eixo == "X" else 100.0
+            passo_salvo = float(passo_salvo)
+            n = qtd.value()
+            if self.modo.currentIndex() == 1:          # vao
+                inicial = max(0.0, abs(passo_salvo) - t)
+            elif self.modo.currentIndex() == 2:        # total
+                inicial = abs(passo_salvo) * max(n - 1, 1)
+            else:                                      # intervalo
+                inicial = abs(passo_salvo)
+
+            valor = QtWidgets.QDoubleSpinBox()
+            valor.setRange(0.0, 1000000.0)
+            valor.setDecimals(3)
+            valor.setSuffix(" mm")
+            valor.setValue(inicial)
+
+            inverter = QtWidgets.QCheckBox()
+
+            grade.addWidget(QtWidgets.QLabel(eixo), linha + 1, 0)
+            grade.addWidget(QtWidgets.QLabel("{:.3f} mm".format(t)), linha + 1, 1)
+            grade.addWidget(qtd, linha + 1, 2)
+            grade.addWidget(valor, linha + 1, 3)
+            grade.addWidget(inverter, linha + 1, 4)
+
+            rotulos = [QtWidgets.QLabel() for _ in range(3)]
+            for coluna, rotulo in enumerate(rotulos, 5):
+                grade.addWidget(rotulo, linha + 1, coluna)
+
+            self.quantidade.append(qtd)
+            self.valor.append(valor)
+            self.inverter.append(inverter)
+            self.resultados.append(rotulos)
 
         self.centralizar = QtWidgets.QCheckBox(
             "Centralizar a matriz em torno do primeiro furo"
         )
-        self.centralizar.setChecked(
-            bool(valores_iniciais.get("centralizar", False))
-        )
-
-        formulario = QtWidgets.QFormLayout()
-        formulario.addRow("Quantidade em X:", self.quantidade_x)
-        formulario.addRow("Espacamento em X:", self.espacamento_x)
-        formulario.addRow("Quantidade em Y:", self.quantidade_y)
-        formulario.addRow("Espacamento em Y:", self.espacamento_y)
+        self.centralizar.setChecked(bool(valores_iniciais.get("centralizar", False)))
 
         self.resumo = QtWidgets.QLabel()
         self.resumo.setStyleSheet("font-weight: bold;")
@@ -96,45 +146,85 @@ class DialogoMatriz(QtWidgets.QDialog):
         layout = QtWidgets.QVBoxLayout(self)
         layout.addWidget(titulo)
         layout.addWidget(explicacao)
-        layout.addSpacing(8)
-        layout.addLayout(formulario)
+        layout.addSpacing(6)
+        layout.addWidget(QtWidgets.QLabel("Preenchimento:"))
+        layout.addWidget(self.modo)
+        layout.addLayout(grade)
         layout.addWidget(self.centralizar)
         layout.addWidget(self.resumo)
         layout.addWidget(self.medidas)
         layout.addWidget(botoes)
 
-        self.quantidade_x.valueChanged.connect(self.atualizar_resumo)
-        self.quantidade_y.valueChanged.connect(self.atualizar_resumo)
-        self.espacamento_x.valueChanged.connect(self.atualizar_resumo)
-        self.espacamento_y.valueChanged.connect(self.atualizar_resumo)
+        self._modo_anterior = self.modo.currentIndex()
+        self.modo.currentIndexChanged.connect(self.modo_alterado)
+        for widget in self.quantidade + self.valor + self.inverter:
+            sinal = getattr(widget, "valueChanged", None) or widget.toggled
+            sinal.connect(self.atualizar_resumo)
         self.atualizar_resumo()
 
-    def atualizar_resumo(self):
-        nx = self.quantidade_x.value()
-        ny = self.quantidade_y.value()
-        dx = abs(self.espacamento_x.value())
-        dy = abs(self.espacamento_y.value())
-        total = nx * ny
-        centros_x = max(nx - 1, 0) * dx
-        centros_y = max(ny - 1, 0) * dy
-        ocupado_x = centros_x + self.tamanho_furo_x
-        ocupado_y = centros_y + self.tamanho_furo_y
+    # ---------- cálculos ----------
+    def _passo_no_modo(self, indice, modo):
+        """Passo centro a centro lendo o campo conforme o modo informado."""
+        t = self.tamanho_furo_x if indice == 0 else self.tamanho_furo_y
+        n = self.quantidade[indice].value()
+        valor = self.valor[indice].value()
+        if modo == 0:            # intervalo
+            return valor
+        if modo == 1:            # vão
+            return valor + t
+        return valor / (n - 1) if n > 1 else 0.0   # total
+
+    def passo(self, indice):
+        """Passo centro a centro no eixo, já com o sinal do inversor."""
+        passo = self._passo_no_modo(indice, self.modo.currentIndex())
+        return -passo if self.inverter[indice].isChecked() else passo
+
+    def modo_alterado(self, *_):
+        # ao trocar de modo, converte o passo lido no modo anterior para o novo
+        anterior = self._modo_anterior
+        novo = self.modo.currentIndex()
+        for indice in range(2):
+            t = self.tamanho_furo_x if indice == 0 else self.tamanho_furo_y
+            n = self.quantidade[indice].value()
+            passo = abs(self._passo_no_modo(indice, anterior))
+            if novo == 1:
+                self.valor[indice].setValue(max(0.0, passo - t))
+            elif novo == 2:
+                self.valor[indice].setValue(passo * max(n - 1, 1))
+            else:
+                self.valor[indice].setValue(passo)
+        self._modo_anterior = novo
+        self.atualizar_resumo()
+
+    def atualizar_resumo(self, *_):
+        total = self.quantidade[0].value() * self.quantidade[1].value()
         self.resumo.setText("Total de furos: {}".format(total))
+        linhas = []
+        for indice, eixo in enumerate(("X", "Y")):
+            t = self.tamanho_furo_x if indice == 0 else self.tamanho_furo_y
+            passo = abs(self.passo(indice))
+            vao = passo - t
+            total_eixo = passo * max(self.quantidade[indice].value() - 1, 0)
+            self.resultados[indice][0].setText("{:.3f}".format(passo))
+            self.resultados[indice][1].setText("{:.3f}".format(vao))
+            self.resultados[indice][2].setText("{:.3f}".format(total_eixo))
+            linhas.append(
+                "{} — intervalo {:.3f} mm | vão {:.3f} mm | total {:.3f} mm".format(
+                    eixo, passo, vao, total_eixo
+                )
+            )
         self.medidas.setText(
-            (
-                "<b>Extensao da matriz</b><br>"
-                "X — centros extremos: {:.3f} mm | total ocupado: {:.3f} mm<br>"
-                "Y — centros extremos: {:.3f} mm | total ocupado: {:.3f} mm"
-            ).format(centros_x, ocupado_x, centros_y, ocupado_y)
+            "<b>Medidas resultantes</b><br>" + "<br>".join(linhas)
         )
 
     def valores(self):
         return {
-            "nx": self.quantidade_x.value(),
-            "ny": self.quantidade_y.value(),
-            "dx": self.espacamento_x.value(),
-            "dy": self.espacamento_y.value(),
+            "nx": self.quantidade[0].value(),
+            "ny": self.quantidade[1].value(),
+            "dx": self.passo(0),
+            "dy": self.passo(1),
             "centralizar": self.centralizar.isChecked(),
+            "modo": self.modo.currentIndex(),
         }
 
 
@@ -362,12 +452,19 @@ def parametros_da_matriz(obj):
         dx = float(obj.PassoXAssinado)
     if "PassoYAssinado" in obj.PropertiesList:
         dy = float(obj.PassoYAssinado)
+    modo = 0
+    if "UhryModoEntrada" in obj.PropertiesList:
+        try:
+            modo = int(obj.UhryModoEntrada)
+        except Exception:
+            modo = 0
     return {
         "nx": int(obj.QuantidadeX),
         "ny": int(obj.QuantidadeY),
         "dx": dx,
         "dy": dy,
         "centralizar": bool(obj.Centralizada),
+        "modo": modo,
     }
 
 
@@ -379,6 +476,7 @@ def gravar_parametros(obj, parametros, eixo_x, eixo_y, medidas=None):
     garantir_propriedade(obj, "App::PropertyFloat", "PassoXAssinado")
     garantir_propriedade(obj, "App::PropertyFloat", "PassoYAssinado")
     garantir_propriedade(obj, "App::PropertyBool", "Centralizada")
+    garantir_propriedade(obj, "App::PropertyInteger", "UhryModoEntrada")
     garantir_propriedade(obj, "App::PropertyVector", "DirecaoX")
     garantir_propriedade(obj, "App::PropertyVector", "DirecaoY")
 
@@ -389,6 +487,7 @@ def gravar_parametros(obj, parametros, eixo_x, eixo_y, medidas=None):
     obj.PassoXAssinado = parametros["dx"]
     obj.PassoYAssinado = parametros["dy"]
     obj.Centralizada = parametros["centralizar"]
+    obj.UhryModoEntrada = int(parametros.get("modo", 0))
     obj.DirecaoX = eixo_x
     obj.DirecaoY = eixo_y
 
@@ -503,9 +602,9 @@ def validar_parametros(parametros):
     if total < 2:
         raise ValueError("A matriz precisa ter pelo menos duas ocorrencias.")
     if parametros["nx"] > 1 and abs(parametros["dx"]) < 1.0e-9:
-        raise ValueError("O espacamento X nao pode ser zero.")
+        raise ValueError("A distancia em X nao pode ser zero.")
     if parametros["ny"] > 1 and abs(parametros["dy"]) < 1.0e-9:
-        raise ValueError("O espacamento Y nao pode ser zero.")
+        raise ValueError("A distancia em Y nao pode ser zero.")
     return total
 
 

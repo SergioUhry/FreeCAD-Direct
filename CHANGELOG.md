@@ -2,6 +2,17 @@
 
 As alterações são apresentadas por versão, da mais recente para a mais antiga.
 
+## 0.11.0 — 13/12/2026
+
+### Melhorias
+
+- **Matriz de Furação Leve:** passou a ter os mesmos modos de preenchimento da Matriz Leve —
+  por **intervalo**, por **vão** e por **total** —, além de inversão de sentido por eixo.
+- O diálogo mostra, para cada eixo, o intervalo, o vão e o total resultantes enquanto os
+  valores são digitados.
+- O modo escolhido fica gravado na matriz (`UhryModoEntrada`) e é restaurado ao editar.
+- A troca de modo converte o valor exibido, sem perder o passo já configurado.
+
 ## 0.10.0 — 12/12/2026
 
 ### Novas ferramentas
