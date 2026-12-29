@@ -2003,8 +2003,8 @@ class DirectGuideTool(QtCore.QObject):
             try:
                 QtWidgets.QMessageBox.critical(
                     self.main_window,
-                    "Linha Guia",
-                    "Não foi possível criar a guia:\n{}".format(exc),
+                    tr("Linha Guia"),
+                    tr("Não foi possível criar a guia:\n{}").format(exc),
                 )
             except Exception as exc:
                 registrar_falha("guide_line.py:2006", exc)
@@ -2046,7 +2046,7 @@ def run():
     global _ACTIVE_DIRECT_TOOL
 
     if not App.ActiveDocument:
-        QtWidgets.QMessageBox.warning(Gui.getMainWindow(), "Aviso", "Abra um documento do FreeCAD antes.")
+        QtWidgets.QMessageBox.warning(Gui.getMainWindow(), tr("Aviso"), tr("Abra um documento do FreeCAD antes."))
         return
 
     # Se uma operação direta anterior ainda estiver viva, encerra antes de iniciar outra.

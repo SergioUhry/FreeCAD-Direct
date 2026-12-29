@@ -2,6 +2,14 @@
 
 As alterações são apresentadas por versão, da mais recente para a mais antiga.
 
+## 0.14.2 — 28/12/2026
+
+### Revisão do catálogo — M8 (mensagens, segunda leva)
+
+- Títulos e textos de `QMessageBox` passam pelo tradutor em `guide_line` e `matriz_leve`.
+- Mensagens restantes com texto dinâmico (`str(exc)`, `%s`) não são traduzíveis por
+  natureza — contêm dados da exceção.
+
 ## 0.14.1 — 28/12/2026
 
 ### Revisão do catálogo — M8 (diálogos, primeira leva)

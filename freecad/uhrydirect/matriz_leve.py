@@ -782,15 +782,15 @@ class MatrixDialog(QtWidgets.QDialog):
         counts, steps, totals, gaps = self.data()
 
         if math.prod(counts) > 10000:
-            QtWidgets.QMessageBox.warning(self, 'Quantidade', 'Esta versão aceita até 10.000 instâncias no total.')
+            QtWidgets.QMessageBox.warning(self, tr('Quantidade'), tr('Esta versão aceita até 10.000 instâncias no total.'))
             return
 
         if any(counts[i] > 1 and abs(steps[i]) < 1e-9 for i in range(3)):
-            QtWidgets.QMessageBox.warning(self, 'Passo zero', 'Informe um passo maior que zero no eixo repetido.')
+            QtWidgets.QMessageBox.warning(self, tr('Passo zero'), tr('Informe um passo maior que zero no eixo repetido.'))
             return
 
         if not self.name.text().strip():
-            QtWidgets.QMessageBox.warning(self, 'Nome', 'Informe um nome para a matriz.')
+            QtWidgets.QMessageBox.warning(self, tr('Nome'), tr('Informe um nome para a matriz.'))
             return
 
         if self.opposite.isChecked():
@@ -799,8 +799,8 @@ class MatrixDialog(QtWidgets.QDialog):
             if counts != expected:
                 QtWidgets.QMessageBox.warning(
                     self,
-                    'Par oposto',
-                    'No modo Par oposto deve existir somente a peça original + 1 duplicata em um único eixo.'
+                    tr('Par oposto'),
+                    tr('No modo Par oposto deve existir somente a peça original + 1 duplicata em um único eixo.')
                 )
                 return
 
