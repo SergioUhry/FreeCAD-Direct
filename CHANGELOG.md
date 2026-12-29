@@ -2,6 +2,16 @@
 
 As alterações são apresentadas por versão, da mais recente para a mais antiga.
 
+## 0.14.3 — 28/12/2026
+
+### Revisão do catálogo — L6 e fechamento do M8 (diálogos)
+
+- **L6**: a aba do painel de parâmetros é identificada pelo `objectName` dos docks
+  (`task`, `combo`, `model`), sem depender do título traduzido.
+- **M8**: os textos de diálogo estão traduzíveis; as mensagens de log (`PrintMessage`/
+  `PrintWarning`) e os textos dinâmicos seguem literais — log e dados de exceção não
+  costumam ser traduzidos.
+
 ## 0.14.2 — 28/12/2026
 
 ### Revisão do catálogo — M8 (mensagens, segunda leva)

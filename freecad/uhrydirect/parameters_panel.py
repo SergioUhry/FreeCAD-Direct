@@ -245,8 +245,9 @@ def show():
             except:pass
         _DOCK=QtWidgets.QDockWidget('Direct — Parâmetros',mw); _DOCK.setObjectName('DirectParametersDock'); _PANEL=Panel(doc); _DOCK.setWidget(_PANEL); mw.addDockWidget(_left(),_DOCK)
         for d in mw.findChildren(QtWidgets.QDockWidget):
-            txt=((d.windowTitle() or '')+' '+(d.objectName() or '')).casefold()
-            if d is not _DOCK and any(x in txt for x in ('tarefas','tasks','combo view','vista combinada')):
+            # Só o objectName (identificador estável); o título muda com o idioma.
+            chave=(d.objectName() or '').casefold()
+            if d is not _DOCK and any(x in chave for x in ('task','combo','model')):
                 try:mw.tabifyDockWidget(d,_DOCK)
                 except:pass
                 break
