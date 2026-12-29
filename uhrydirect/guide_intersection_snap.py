@@ -698,6 +698,12 @@ class SnapGuideIntersections(QtCore.QObject):
         self.native_lock_timer.timeout.connect(self._enforce_native_snap_exclusive)
         self.native_lock_timer.start()
 
+        self._document_observer = _ObsDocumento(self)
+        try:
+            App.addDocumentObserver(self._document_observer)
+        except Exception:
+            self._document_observer = None
+
         self.active = True
         self._enforce_native_snap_exclusive()
         self._set_status(
@@ -723,6 +729,14 @@ class SnapGuideIntersections(QtCore.QObject):
             return
 
         self.active = False
+
+        observador = getattr(self, "_document_observer", None)
+        if observador is not None:
+            try:
+                App.removeDocumentObserver(observador)
+            except Exception:
+                pass
+            self._document_observer = None
 
         try:
             if self.refresh_timer is not None:

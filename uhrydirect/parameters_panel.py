@@ -229,21 +229,12 @@ class Obs:
     def clearSelection(self,d): pass
     def removeSelection(self,d,o,s): pass
 
-class Dbl(QtCore.QObject):
-    def eventFilter(self,w,e):
-        try:
-            if e.type()!=QtCore.QEvent.MouseButtonDblClick:return False
-            sel=Gui.Selection.getSelection()
-            if sel and 'UhryParametrosJSON' in sel[-1].PropertiesList: QtCore.QTimer.singleShot(0,show)
-        except Exception: pass
-        return False
-
 def _left():
     try:return QtCore.Qt.LeftDockWidgetArea
     except:return QtCore.Qt.DockWidgetArea.LeftDockWidgetArea
 
 def show():
-    global _PANEL,_DOCK,_OBS,_FILTER
+    global _PANEL,_DOCK,_OBS
     if App.ActiveDocument is None: raise ValueError('Abra ou crie um documento.')
     mw=Gui.getMainWindow(); doc=App.ActiveDocument
     if _PANEL is None or _PANEL.doc is not doc:
@@ -264,12 +255,23 @@ def show():
     _PANEL.reload_all();_DOCK.show();_DOCK.raise_();return _PANEL
 
 def hide():
-    if _DOCK:_DOCK.hide()
+    global _OBS
+    if _DOCK:
+        _DOCK.hide()
+    if _OBS:
+        try: Gui.Selection.removeObserver(_OBS)
+        except Exception: pass
+        _OBS = None
 def toggle():
     if _DOCK and _DOCK.isVisible():hide()
     else:show()
 
 def icon_path(): return os.path.join(os.path.dirname(os.path.dirname(__file__)),'Resources','icons','Parameters.svg')
+class Command:
+    def GetResources(self): return {'MenuText':'Parâmetros','ToolTip':'Parâmetros e vínculos paramétricos Direct','Pixmap':icon_path()}
+    def IsActive(self): return App.ActiveDocument is not None
+    def Activated(self): toggle()
+
 class Command:
     def GetResources(self): return {'MenuText':'Parâmetros','ToolTip':'Parâmetros e vínculos paramétricos Direct','Pixmap':icon_path()}
     def IsActive(self): return App.ActiveDocument is not None

@@ -2,6 +2,21 @@
 
 As alterações são apresentadas por versão, da mais recente para a mais antiga.
 
+## 0.12.1 — 28/12/2026
+
+### Revisão do catálogo — onda 2
+
+- **H2 — efeitos globais removidos no arranque**: `parameters_panel.install()` deixou de ser
+  chamado no import do `InitGui`; não há mais filtro de eventos do aplicativo inteiro, timer
+  de 700 ms nem heurística que injetava botão por texto em barra de ferramentas. O comando
+  `UhryDirect_Parameters` passou a ser registrado com os demais e entrou na barra e no menu.
+- **H2/M5** — o observador de seleção do painel é removido quando a janela é escondida.
+- **H3** — o Snap de Guias não faz mais patch em `Gui.Snapper` (código morto removido do
+  fluxo); o estado nativo é restaurado ao fechar o documento (observador de documento) e ao
+  sair da bancada (`Deactivated`).
+- **M1** — `medidor_xyz`, `matriz_leve`, `matriz_furacao` e `mover_arvore` não executam mais
+  no import: cada um expõe `run()`, chamada pelo comando, sem `importlib.reload()`.
+
 ## 0.12.0 — 28/12/2026
 
 ### Revisão do catálogo — onda 1

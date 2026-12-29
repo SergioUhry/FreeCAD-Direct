@@ -32,6 +32,7 @@ class DirectWorkbench(Workbench):
             COMMAND_IDS["draw_on_face"],
             COMMAND_IDS["convert_to_body"],
             COMMAND_IDS["recorte_molde"],
+            COMMAND_IDS["parameters"],
             "Separator",
             COMMAND_IDS["move_points"],
             COMMAND_IDS["transform"],
@@ -62,6 +63,15 @@ class DirectWorkbench(Workbench):
         # O Snap Direct deve aparecer sempre desligado ao carregar a bancada.
         schedule_force_ui_unchecked()
 
+    def Deactivated(self):
+        # Restaura os snaps nativos ao sair da bancada (o Snap Direct é global).
+        try:
+            from uhrydirect.guide_intersection_snap import is_active, set_enabled
+            if is_active():
+                set_enabled(False)
+        except Exception:
+            pass
+
     def ContextMenu(self, recipient):
         from uhrydirect.commands import COMMAND_IDS
 
@@ -72,6 +82,7 @@ class DirectWorkbench(Workbench):
                 COMMAND_IDS["draw_on_face"],
                 COMMAND_IDS["convert_to_body"],
             COMMAND_IDS["recorte_molde"],
+                COMMAND_IDS["parameters"],
                 "Separator",
                 COMMAND_IDS["move_points"],
                 COMMAND_IDS["transform"],
@@ -97,12 +108,3 @@ class DirectWorkbench(Workbench):
 FreeCADGui.addWorkbench(DirectWorkbench())
 
 
-# DIRECT_PARAMETERS_PANEL_0_1
-try:
-    from uhrydirect import parameters_panel as _direct_parameters_panel
-    _direct_parameters_panel.install()
-except Exception:
-    import traceback
-    App.Console.PrintError(
-        "Direct: falha ao instalar o painel de parâmetros:\n"
-        + traceback.format_exc())

@@ -360,116 +360,120 @@ def devolver_para_raiz(objeto, doc):
 # EXECUÇÃO
 # ============================================================
 
-doc = App.ActiveDocument
 
-if doc is None:
-    App.Console.PrintError(
-        "Abra um documento antes de usar Mover Objeto.\n"
-    )
+def run():
+    """Executa Mover na Árvore (chamada pelo comando da bancada)."""
+    global doc
+    doc = App.ActiveDocument
 
-else:
-    sel = Gui.Selection.getSelection()
+    if doc is None:
+        App.Console.PrintError(
+            "Abra um documento antes de usar Mover Objeto.\n"
+        )
 
-    if len(sel) == 1:
-        objeto = sel[0]
+    else:
+        sel = Gui.Selection.getSelection()
 
-        try:
-            doc.openTransaction("Mover Objeto - para raiz")
+        if len(sel) == 1:
+            objeto = sel[0]
 
-            pais, dp, dr = devolver_para_raiz(objeto, doc)
-
-            doc.commitTransaction()
-
-            Gui.Selection.clearSelection()
-            Gui.Selection.addSelection(objeto)
-
-            App.Console.PrintMessage(
-                "{} devolvido para a raiz. "
-                "Δpos={:.6f} mm | Δrot={:.6f}°\n".format(
-                    objeto.Label, dp, dr
-                )
-            )
-
-        except Exception as e:
             try:
-                doc.abortTransaction()
-                doc.recompute()
-            except Exception:
-                pass
+                doc.openTransaction("Mover Objeto - para raiz")
 
-            App.Console.PrintError(
-                "Mover Objeto cancelado: {}\n".format(e)
-            )
+                pais, dp, dr = devolver_para_raiz(objeto, doc)
 
-    elif len(sel) >= 2:
-        objetos = list(sel[:-1])
-        destino = sel[-1]
+                doc.commitTransaction()
 
-        try:
-            if not pode_receber_objetos(destino):
-                raise ValueError(
-                    "'{}' não aceita objetos filhos na árvore do FreeCAD.".format(
-                        destino.Label
-                    )
-                )
-
-            # Valida o lote antes de alterar a árvore.
-            for objeto in objetos:
-                if objeto is destino:
-                    raise ValueError("O objeto e o destino não podem ser o mesmo.")
-                if objeto.Document is not destino.Document:
-                    raise ValueError(
-                        "Todos os objetos e o destino precisam estar no mesmo documento."
-                    )
-                if eh_descendente(destino, objeto):
-                    raise ValueError(
-                        "Não é possível mover '{}' para dentro de um descendente dele.".format(
-                            objeto.Label
-                        )
-                    )
-                validar_partdesign(objeto, destino)
-
-            doc.openTransaction("Mover Objetos na Árvore")
-
-            resultados = []
-            for objeto in objetos:
-                pais, dp, dr = mover_para_destino(objeto, destino, doc)
-                resultados.append((objeto, dp, dr))
-
-            doc.commitTransaction()
-
-            Gui.Selection.clearSelection()
-            for objeto, _, _ in resultados:
+                Gui.Selection.clearSelection()
                 Gui.Selection.addSelection(objeto)
 
-            if len(resultados) == 1:
-                objeto, dp, dr = resultados[0]
                 App.Console.PrintMessage(
-                    "{} movido para {}. "
+                    "{} devolvido para a raiz. "
                     "Δpos={:.6f} mm | Δrot={:.6f}°\n".format(
-                        objeto.Label, destino.Label, dp, dr
+                        objeto.Label, dp, dr
                     )
                 )
-            else:
-                App.Console.PrintMessage(
-                    "{} objetos movidos para {}.\n".format(
-                        len(resultados), destino.Label
-                    )
+
+            except Exception as e:
+                try:
+                    doc.abortTransaction()
+                    doc.recompute()
+                except Exception:
+                    pass
+
+                App.Console.PrintError(
+                    "Mover Objeto cancelado: {}\n".format(e)
                 )
-                for objeto, dp, dr in resultados:
-                    App.Console.PrintMessage(
-                        "- {} | Δpos={:.6f} mm | Δrot={:.6f}°\n".format(
-                            objeto.Label, dp, dr
+
+        elif len(sel) >= 2:
+            objetos = list(sel[:-1])
+            destino = sel[-1]
+
+            try:
+                if not pode_receber_objetos(destino):
+                    raise ValueError(
+                        "'{}' não aceita objetos filhos na árvore do FreeCAD.".format(
+                            destino.Label
                         )
                     )
 
-        except Exception as e:
-            try:
-                doc.abortTransaction()
-                doc.recompute()
-            except Exception:
-                pass
+                # Valida o lote antes de alterar a árvore.
+                for objeto in objetos:
+                    if objeto is destino:
+                        raise ValueError("O objeto e o destino não podem ser o mesmo.")
+                    if objeto.Document is not destino.Document:
+                        raise ValueError(
+                            "Todos os objetos e o destino precisam estar no mesmo documento."
+                        )
+                    if eh_descendente(destino, objeto):
+                        raise ValueError(
+                            "Não é possível mover '{}' para dentro de um descendente dele.".format(
+                                objeto.Label
+                            )
+                        )
+                    validar_partdesign(objeto, destino)
 
-            App.Console.PrintError(
-                "Mover Objeto cancelado: {}\n".format(e)
-            )
+                doc.openTransaction("Mover Objetos na Árvore")
+
+                resultados = []
+                for objeto in objetos:
+                    pais, dp, dr = mover_para_destino(objeto, destino, doc)
+                    resultados.append((objeto, dp, dr))
+
+                doc.commitTransaction()
+
+                Gui.Selection.clearSelection()
+                for objeto, _, _ in resultados:
+                    Gui.Selection.addSelection(objeto)
+
+                if len(resultados) == 1:
+                    objeto, dp, dr = resultados[0]
+                    App.Console.PrintMessage(
+                        "{} movido para {}. "
+                        "Δpos={:.6f} mm | Δrot={:.6f}°\n".format(
+                            objeto.Label, destino.Label, dp, dr
+                        )
+                    )
+                else:
+                    App.Console.PrintMessage(
+                        "{} objetos movidos para {}.\n".format(
+                            len(resultados), destino.Label
+                        )
+                    )
+                    for objeto, dp, dr in resultados:
+                        App.Console.PrintMessage(
+                            "- {} | Δpos={:.6f} mm | Δrot={:.6f}°\n".format(
+                                objeto.Label, dp, dr
+                            )
+                        )
+
+            except Exception as e:
+                try:
+                    doc.abortTransaction()
+                    doc.recompute()
+                except Exception:
+                    pass
+
+                App.Console.PrintError(
+                    "Mover Objeto cancelado: {}\n".format(e)
+                )

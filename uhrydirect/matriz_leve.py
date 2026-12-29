@@ -940,8 +940,4 @@ def run():
     (dialog.exec if hasattr(dialog, 'exec') else dialog.exec_)()
 
 
-try:
-    run()
-except Exception as exc:
-    App.Console.PrintError(traceback.format_exc())
-    QtWidgets.QMessageBox.critical(Gui.getMainWindow(), 'Matriz Leve', str(exc))
+# A execução é feita por run(), chamada pelo comando da bancada.

@@ -19,9 +19,6 @@ except ImportError:
 # matriz e faz um unico corte booleano. O Sketch nao e duplicado. O resultado
 # e um PartDesign::Feature dentro do mesmo Body.
 
-doc = App.ActiveDocument
-
-
 class DialogoMatriz(QtWidgets.QDialog):
     """Diálogo da matriz de furação com os mesmos modos da Matriz Leve.
 
@@ -631,91 +628,97 @@ def imprimir_resultado(body, fonte, resultado, parametros, medidas, editado):
     )
 
 
-if doc is None:
-    App.Console.PrintError("Nenhum documento aberto.\n")
-else:
-    selecionados = Gui.Selection.getSelection()
-    if len(selecionados) != 1:
-        App.Console.PrintError(
-            "Selecione um Hole/Pocket para criar ou uma matriz para editar.\n"
-        )
+
+def run():
+    """Executa a matriz de furação leve (chamada pelo comando da bancada)."""
+    global doc
+    doc = App.ActiveDocument
+
+    if doc is None:
+        App.Console.PrintError("Nenhum documento aberto.\n")
     else:
-        selecionado = selecionados[0]
-        try:
-            editando = e_matriz_editavel(selecionado)
-            if not editando:
-                matriz_encontrada = matriz_existente_para_fonte(selecionado)
-                if matriz_encontrada is not None:
-                    App.Console.PrintMessage(
-                        "Matriz existente localizada para '{}'. Abrindo em modo de edicao.\n".format(
-                            selecionado.Label
-                        )
-                    )
-                    selecionado = matriz_encontrada
-                    editando = True
-
-            if editando:
-                matriz = selecionado
-                body, base, fonte = validar_matriz(matriz)
-                iniciais = parametros_da_matriz(matriz)
-                eixo_x = App.Vector(matriz.DirecaoX)
-                eixo_y = App.Vector(matriz.DirecaoY)
-                eixo_x.normalize()
-                eixo_y.normalize()
-                perfil = resolver_link(getattr(matriz, "SketchOriginal", None))
-                nome_dialogo = matriz.Label + " (editar)"
-            else:
-                matriz = None
-                fonte = selecionado
-                body, base = validar_fonte(fonte)
-                iniciais = None
-                eixo_x, eixo_y, perfil = eixos_da_matriz(fonte)
-                nome_dialogo = fonte.Label + " (criar matriz)"
-
-            ferramenta = volume_ferramenta(base, fonte)
-            tamanho_furo_x, tamanho_furo_y = tamanho_ferramenta_nos_eixos(
-                ferramenta, eixo_x, eixo_y
-            )
-            dialogo = DialogoMatriz(
-                nome_dialogo, iniciais, tamanho_furo_x, tamanho_furo_y,
-                Gui.getMainWindow()
-            )
-            if executar_dialogo(dialogo):
-                parametros = dialogo.valores()
-                validar_parametros(parametros)
-                medidas = medidas_da_matriz(
-                    parametros, tamanho_furo_x, tamanho_furo_y
-                )
-
-                acao = "Editar" if editando else "Criar"
-                doc.openTransaction(acao + " matriz de furacao leve")
-                try:
-                    cortadores = criar_cortadores(
-                        ferramenta, eixo_x, eixo_y, parametros
-                    )
-                    forma_resultado = cortar_em_conjunto(base.Shape, cortadores)
-                    if editando:
-                        novo = atualizar_recurso(
-                            matriz, forma_resultado, parametros,
-                            eixo_x, eixo_y, medidas
-                        )
-                    else:
-                        novo = criar_recurso(
-                            body, base, fonte, perfil, forma_resultado,
-                            parametros, eixo_x, eixo_y, medidas
-                        )
-                    doc.recompute()
-                    doc.commitTransaction()
-
-                    Gui.Selection.clearSelection()
-                    Gui.Selection.addSelection(novo)
-                    imprimir_resultado(
-                        body, fonte, novo, parametros, medidas, editando
-                    )
-                except Exception:
-                    doc.abortTransaction()
-                    raise
-        except Exception as erro:
+        selecionados = Gui.Selection.getSelection()
+        if len(selecionados) != 1:
             App.Console.PrintError(
-                "\nErro na matriz de furacao:\n{}\n\n".format(erro)
+                "Selecione um Hole/Pocket para criar ou uma matriz para editar.\n"
             )
+        else:
+            selecionado = selecionados[0]
+            try:
+                editando = e_matriz_editavel(selecionado)
+                if not editando:
+                    matriz_encontrada = matriz_existente_para_fonte(selecionado)
+                    if matriz_encontrada is not None:
+                        App.Console.PrintMessage(
+                            "Matriz existente localizada para '{}'. Abrindo em modo de edicao.\n".format(
+                                selecionado.Label
+                            )
+                        )
+                        selecionado = matriz_encontrada
+                        editando = True
+
+                if editando:
+                    matriz = selecionado
+                    body, base, fonte = validar_matriz(matriz)
+                    iniciais = parametros_da_matriz(matriz)
+                    eixo_x = App.Vector(matriz.DirecaoX)
+                    eixo_y = App.Vector(matriz.DirecaoY)
+                    eixo_x.normalize()
+                    eixo_y.normalize()
+                    perfil = resolver_link(getattr(matriz, "SketchOriginal", None))
+                    nome_dialogo = matriz.Label + " (editar)"
+                else:
+                    matriz = None
+                    fonte = selecionado
+                    body, base = validar_fonte(fonte)
+                    iniciais = None
+                    eixo_x, eixo_y, perfil = eixos_da_matriz(fonte)
+                    nome_dialogo = fonte.Label + " (criar matriz)"
+
+                ferramenta = volume_ferramenta(base, fonte)
+                tamanho_furo_x, tamanho_furo_y = tamanho_ferramenta_nos_eixos(
+                    ferramenta, eixo_x, eixo_y
+                )
+                dialogo = DialogoMatriz(
+                    nome_dialogo, iniciais, tamanho_furo_x, tamanho_furo_y,
+                    Gui.getMainWindow()
+                )
+                if executar_dialogo(dialogo):
+                    parametros = dialogo.valores()
+                    validar_parametros(parametros)
+                    medidas = medidas_da_matriz(
+                        parametros, tamanho_furo_x, tamanho_furo_y
+                    )
+
+                    acao = "Editar" if editando else "Criar"
+                    doc.openTransaction(acao + " matriz de furacao leve")
+                    try:
+                        cortadores = criar_cortadores(
+                            ferramenta, eixo_x, eixo_y, parametros
+                        )
+                        forma_resultado = cortar_em_conjunto(base.Shape, cortadores)
+                        if editando:
+                            novo = atualizar_recurso(
+                                matriz, forma_resultado, parametros,
+                                eixo_x, eixo_y, medidas
+                            )
+                        else:
+                            novo = criar_recurso(
+                                body, base, fonte, perfil, forma_resultado,
+                                parametros, eixo_x, eixo_y, medidas
+                            )
+                        doc.recompute()
+                        doc.commitTransaction()
+
+                        Gui.Selection.clearSelection()
+                        Gui.Selection.addSelection(novo)
+                        imprimir_resultado(
+                            body, fonte, novo, parametros, medidas, editando
+                        )
+                    except Exception:
+                        doc.abortTransaction()
+                        raise
+            except Exception as erro:
+                App.Console.PrintError(
+                    "\nErro na matriz de furacao:\n{}\n\n".format(erro)
+                )

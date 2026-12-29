@@ -549,7 +549,4 @@ def run():
         pass
 
 
-try:
-    run()
-except Exception as exc:
-    App.Console.PrintError("Medidor XYZ Pro: {}\n".format(exc))
+# A execução é feita por run(), chamada pelo comando da bancada.

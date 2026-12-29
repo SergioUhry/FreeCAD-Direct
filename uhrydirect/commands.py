@@ -28,6 +28,7 @@ COMMAND_IDS = {
     "draw_on_face": "UhryDirect_DrawOnFace",
     "convert_to_body": "UhryDirect_ConvertToBody",
     "recorte_molde": "UhryDirect_RecorteMolde",
+    "parameters": "UhryDirect_Parameters",
     "piece_from_guides": "UhryDirect_PieceFromGuides",
     "isolar_peca": "UhryDirect_IsolarPeca",
     "mostrar_ramo": "UhryDirect_MostrarRamo",
@@ -54,13 +55,18 @@ def _icon(name):
 
 
 def _run_integrated_module(short_name):
-    """Executa uma ferramenta integrada."""
+    """Executa uma ferramenta integrada chamando a função run().
+
+    Nada roda no import do módulo; recarregar em cada uso redefinia classes
+    com instâncias vivas (isinstance quebrado e sinais duplicados).
+    """
     full_name = __package__ + "." + short_name
-    importlib.invalidate_caches()
-    if full_name in sys.modules:
-        importlib.reload(sys.modules[full_name])
-    else:
-        importlib.import_module(full_name)
+    modulo = importlib.import_module(full_name)
+    funcao = getattr(modulo, "run", None)
+    if not callable(funcao):
+        raise RuntimeError(
+            "A ferramenta %s não expõe run()." % short_name)
+    funcao()
 
 
 class CmdMovePoints:
@@ -210,6 +216,23 @@ class CmdGuideIntersectionSnap:
         # Aceitamos esse argumento para permitir ligar/desligar o Snap Direct
         # inclusive durante um comando Draft ativo, como Mover por Pontos.
         return toggle_guide_snap(checked)
+
+
+class CmdParameters:
+    def GetResources(self):
+        from . import parameters_panel
+        return {
+            "Pixmap": parameters_panel.icon_path(),
+            "MenuText": "Parâmetros",
+            "ToolTip": "Parâmetros e vínculos paramétricos Direct",
+        }
+
+    def IsActive(self):
+        return App.ActiveDocument is not None
+
+    def Activated(self):
+        from . import parameters_panel
+        parameters_panel.toggle()
 
 
 class CmdRecorteMolde:
@@ -418,6 +441,11 @@ def register_commands():
     Gui.addCommand(
         COMMAND_IDS["convert_to_body"],
         CmdConvertToBody(),
+    )
+
+    Gui.addCommand(
+        COMMAND_IDS["parameters"],
+        CmdParameters(),
     )
 
     Gui.addCommand(
