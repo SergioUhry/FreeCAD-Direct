@@ -1,2 +1,8 @@
 # -*- coding: utf-8 -*-
-__version__ = "0.12.1"
+"""Compatibilidade: o pacote agora vive em ``freecad.uhrydirect``.
+
+Arquivos .FCStd salvos antes da v0.13.0 guardam o caminho do Proxy como
+``uhrydirect.parametric_body_base.ParametricBase``. Este pacote mantém esse
+caminho importável e aponta para a implementação nova.
+"""
+from freecad.uhrydirect import __version__  # noqa: F401

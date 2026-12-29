@@ -54,7 +54,8 @@ A Direct reúne ferramentas para acelerar tarefas de modelagem e montagem manten
 1. Feche o FreeCAD.
 2. Obtenha os arquivos do repositório [FreeCAD-Direct](https://github.com/SergioUhry/FreeCAD-Direct).
 3. Crie uma pasta chamada `Direct` no diretório de módulos do usuário e copie os arquivos da bancada para dentro dela.
-4. Confirme que `Init.py` e `InitGui.py` estão diretamente em `Mod/Direct/`, sem uma pasta adicional entre eles.
+4. Confirme que `package.xml` e a pasta `freecad/` estão diretamente em `Mod/Direct/`; o carregador do FreeCAD
+descobre a bancada em `freecad/uhrydirect/`.
 5. Reinicie o FreeCAD e selecione **Direct** no seletor de bancadas.
 
 No ambiente Linux de referência, o diretório é:
@@ -73,11 +74,12 @@ Esse comando apenas informa o diretório de dados do usuário. A pasta da bancad
 
 | Arquivo ou pasta | Função |
 |---|---|
-| `Init.py` | Inicialização do módulo |
-| `InitGui.py` | Registro da bancada e integração dos comandos |
 | `package.xml` | Identificação, licença e versão declarada do pacote |
-| `Resources/icons/` | Ícones das ferramentas |
-| `uhrydirect/` | Módulos de implementação |
+| `freecad/uhrydirect/__init__.py` | Pacote seguro para console (sem Qt) |
+| `freecad/uhrydirect/init_gui.py` | Registro da bancada e integração dos comandos |
+| `freecad/uhrydirect/Resources/icons/` | Ícones das ferramentas |
+| `freecad/uhrydirect/*.py` | Módulos de implementação |
+| `uhrydirect/` | Alias de compatibilidade para `.FCStd` salvos antes da 0.13.0 |
 | `LICENSE` | Termos da licença |
 
 A bancada utiliza os recursos instalados do FreeCAD, incluindo Draft, Part Design, Sketcher e a interface Qt distribuída com o programa. Não é necessário instalar bibliotecas Python externas para os fluxos descritos aqui.
@@ -114,17 +116,17 @@ O diretório tradicional de módulos do usuário fica sob `%APPDATA%\FreeCAD\Mod
 2. Clique no botão **Code** e escolha **Download ZIP**. Um pacote publicado em Releases também pode ser usado quando corresponder à revisão desejada.
 3. Localize o ZIP em Downloads.
 4. Clique com o botão direito e escolha **Extrair Tudo...**.
-5. Abra a pasta extraída até encontrar, juntos, `Init.py`, `InitGui.py`, `package.xml`, `Resources` e `uhrydirect`.
+5. Abra a pasta extraída até encontrar, juntos, `package.xml`, `freecad/` e `uhrydirect/`.
 
 **3. Copiar para a pasta de módulos**
 
 1. No Explorador de Arquivos, abra o diretório de dados identificado no primeiro passo.
 2. Crie a pasta `Mod` caso ela ainda não exista.
 3. Dentro de `Mod`, crie a pasta `Direct`.
-4. Copie o conteúdo da pasta que contém `InitGui.py` para dentro de `Direct`.
-5. Confirme que o arquivo está diretamente em `Mod\Direct\InitGui.py`.
+4. Copie o conteúdo da pasta que contém `package.xml` para dentro de `Direct`.
+5. Confirme que `package.xml` e a pasta `freecad` estão diretamente em `Mod\Direct\`.
 
-Não deixe uma pasta adicional, como `FreeCAD-Direct-main`, entre `Direct` e `InitGui.py`. Não copie o arquivo ZIP fechado para a pasta de módulos. Instale no diretório de dados do usuário, e não na pasta do programa em `Arquivos de Programas`.
+Não deixe uma pasta adicional, como `FreeCAD-Direct-main`, entre `Direct` e `package.xml`. Não copie o arquivo ZIP fechado para a pasta de módulos. Instale no diretório de dados do usuário, e não na pasta do programa em `Arquivos de Programas`.
 
 **4. Ativar e conferir**
 
@@ -137,7 +139,7 @@ Os nomes dos menus podem variar com o idioma e a versão do FreeCAD. O roteiro u
 
 **Atualizar no Windows**
 
-Feche o FreeCAD e preserve a pasta anterior em um local de backup fora de `Mod`, para não carregar duas cópias da bancada. Coloque a pasta completa da nova revisão em `Mod\Direct`, mantendo `InitGui.py` diretamente nesse nível. Reabra o FreeCAD e confira os documentos. Preserve os módulos necessários a bases paramétricas já usadas nos arquivos.
+Feche o FreeCAD e preserve a pasta anterior em um local de backup fora de `Mod`, para não carregar duas cópias da bancada. Coloque a pasta completa da nova revisão em `Mod\Direct`, mantendo `package.xml` e `freecad/` diretamente nesse nível. Reabra o FreeCAD e confira os documentos. Preserve os módulos necessários a bases paramétricas já usadas nos arquivos.
 
 **Remover no Windows**
 
@@ -1015,8 +1017,8 @@ A geometria do Sketch é obtida das posições das guias no momento da criação
 
 | Situação | Verificação ou procedimento |
 |---|---|
-| Direct não aparece no seletor | Confirme o diretório de dados em uso, a presença de `InitGui.py` em `Mod/Direct/` e reinicie o FreeCAD |
-| Botão Parâmetros indisponível | Abra um documento e ative a bancada Direct; a ação é integrada à barra após sua criação |
+| Direct não aparece no seletor | Confirme o diretório de dados em uso, a presença de `package.xml` e `freecad/uhrydirect/init_gui.py` em `Mod/Direct/` e reinicie o FreeCAD |
+| Botão Parâmetros indisponível | Abra um documento e ative a bancada Direct; o comando fica na barra e no menu da bancada |
 | Dimensão não aparece na lista do painel | Confira se o objeto selecionado expõe uma propriedade numérica compatível; uma face isolada não cria uma propriedade dimensional nova |
 | Seleção de aresta sugere a medida errada | Escolha explicitamente a propriedade correta; a sugestão automática não identifica a intenção construtiva |
 | Fórmula não pode ser salva | Verifique referências existentes, unidades e dependências circulares |

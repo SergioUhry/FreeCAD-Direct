@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 MODULO = (
     Path(__file__).resolve().parents[1]
-    / "uhrydirect" / "mostrar_ramo.py"
+    / "freecad" / "uhrydirect" / "mostrar_ramo.py"
 )
 
 
@@ -144,11 +144,11 @@ class TestarMostrarRamo(unittest.TestCase):
             Qt=types.SimpleNamespace(Key_Escape=27),
             QTimer=types.SimpleNamespace(singleShot=lambda delay, fn: fn()),
         )
-        pyside = types.ModuleType("PySide6")
+        pyside = types.ModuleType("PySide")
         pyside.QtCore = qtcore
         pyside.QtWidgets = types.SimpleNamespace(QApplication=AplicacaoQt)
         self.patched = patch.dict(sys.modules, {
-            "FreeCAD": self.app, "FreeCADGui": self.gui, "PySide6": pyside
+            "FreeCAD": self.app, "FreeCADGui": self.gui, "PySide": pyside
         })
         self.patched.start()
         spec = importlib.util.spec_from_file_location("direct_mostrar_teste", MODULO)

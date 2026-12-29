@@ -2,6 +2,22 @@
 
 As alterações são apresentadas por versão, da mais recente para a mais antiga.
 
+## 0.13.0 — 28/12/2026
+
+### Revisão do catálogo — onda 3 / H1: layout moderno
+
+- **Layout moderno**: o pacote passou para `freecad/uhrydirect/`, com `__init__.py`
+  seguro para console (sem Qt) e `init_gui.py` como ponto de entrada da interface.
+  `Init.py` e `InitGui.py` deixam de existir na raiz.
+- **Ícones** movidos para `freecad/uhrydirect/Resources/icons/`; caminhos do manifesto,
+  do `InitGui` e do painel atualizados.
+- **Alias de compatibilidade**: a pasta `uhrydirect/` na raiz reexporta o pacote novo,
+  mantendo importável o caminho gravado em `.FCStd` antigos
+  (`uhrydirect.parametric_body_base.ParametricBase`). É seguro apagar essa pasta apenas
+  se não houver documentos anteriores à 0.13.0.
+- **Teste unitário** atualizado para o caminho novo e para o import via `PySide`.
+- **README** com a nova estrutura e os roteiros de instalação/atualização.
+
 ## 0.12.1 — 28/12/2026
 
 ### Revisão do catálogo — onda 2

@@ -3,7 +3,15 @@
 import os
 import FreeCAD as App
 import FreeCADGui
-import uhrydirect
+
+from . import __version__ as _verDirect
+
+
+try:
+    from FreeCADGui import Workbench  # noqa: F401  (carregador do FreeCAD)
+except Exception:
+    class Workbench:
+        pass
 
 
 class DirectWorkbench(Workbench):
@@ -16,8 +24,8 @@ class DirectWorkbench(Workbench):
         Icon = ""
 
     def Initialize(self):
-        from uhrydirect.commands import register_commands, COMMAND_IDS
-        from uhrydirect.guide_intersection_snap import (
+        from .commands import register_commands, COMMAND_IDS
+        from .guide_intersection_snap import (
             reset_runtime_state,
             schedule_force_ui_unchecked,
         )
@@ -66,14 +74,14 @@ class DirectWorkbench(Workbench):
     def Deactivated(self):
         # Restaura os snaps nativos ao sair da bancada (o Snap Direct é global).
         try:
-            from uhrydirect.guide_intersection_snap import is_active, set_enabled
+            from .guide_intersection_snap import is_active, set_enabled
             if is_active():
                 set_enabled(False)
         except Exception:
             pass
 
     def ContextMenu(self, recipient):
-        from uhrydirect.commands import COMMAND_IDS
+        from .commands import COMMAND_IDS
 
         self.appendContextMenu(
             "Direct",
