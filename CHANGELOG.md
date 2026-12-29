@@ -2,6 +2,15 @@
 
 As alterações são apresentadas por versão, da mais recente para a mais antiga.
 
+## 0.16.1 — 28/12/2026
+
+### Ajustes finais do M4 e M5
+
+- **M5**: a espera de seleção do Mostrar Ramo é cancelada por observador de documento
+  quando o documento é fechado/apagado; antes só saía pelo clique ou pelo Esc.
+- **M4** (parcial): a atualização do botão do Snap de Guias deixou de repetir em
+  0/150/500 ms; o estado vem de `IsChecked()` e sobra uma passada no laço de eventos.
+
 ## 0.16.0 — 28/12/2026
 
 ### Revisão do catálogo — L4 e L5

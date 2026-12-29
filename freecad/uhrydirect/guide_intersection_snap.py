@@ -1433,11 +1433,14 @@ def force_ui_unchecked():
 
 
 def schedule_force_ui_unchecked():
+    """Atualiza o botão uma vez, deixando o laço de eventos terminar o comando.
+
+    O estado de verdade vem de IsChecked() (consulta is_active()); não é
+    preciso repetir em 0/150/500 ms.
+    """
     force_ui_unchecked()
     try:
         QtCore.QTimer.singleShot(0, force_ui_unchecked)
-        QtCore.QTimer.singleShot(150, force_ui_unchecked)
-        QtCore.QTimer.singleShot(500, force_ui_unchecked)
     except Exception as exc:
         registrar_falha("guide_intersection_snap.py:1415", exc)
 

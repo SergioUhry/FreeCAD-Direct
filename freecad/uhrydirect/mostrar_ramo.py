@@ -13,6 +13,7 @@ import FreeCADGui as Gui
 
 _selecionador = None
 _filtro_escape = None
+_observador_documento = None
 
 
 def _eh(obj, tipo):
@@ -289,7 +290,13 @@ def _qt():
 
 def cancelar_selecao(mensagem=None):
     """Desconecta o observador e o filtro, inclusive ao pressionar Esc."""
-    global _selecionador, _filtro_escape
+    global _selecionador, _filtro_escape, _observador_documento
+    if _observador_documento is not None:
+        try:
+            App.removeDocumentObserver(_observador_documento)
+        except (AttributeError, RuntimeError):
+            pass
+        _observador_documento = None
     if _selecionador is not None:
         try:
             Gui.Selection.removeObserver(_selecionador)
@@ -307,6 +314,23 @@ def cancelar_selecao(mensagem=None):
         _filtro_escape = None
     if mensagem:
         _status(mensagem, 4000)
+
+
+class _ObservadorDocumento:
+    """Cancela a espera de seleção se o documento for fechado ou apagado."""
+
+    def slotClosedDocument(self, documento):
+        if _selecionador is not None and documento.Name == _selecionador.doc_name:
+            cancelar_selecao("Direct: documento fechado; seleção cancelada.")
+
+    def slotDeletedDocument(self, documento):
+        self.slotClosedDocument(documento)
+
+    def slotActivatedDocument(self, documento):
+        pass
+
+    def slotChangedDocument(self, *args):
+        pass
 
 
 class _Selecionador:
@@ -387,6 +411,9 @@ def iniciar_selecao():
     try:
         Gui.Selection.clearSelection()
         Gui.Selection.addObserver(_selecionador)
+        if hasattr(App, 'addDocumentObserver'):
+            _observador_documento = _ObservadorDocumento()
+            App.addDocumentObserver(_observador_documento)
         app = QtWidgets.QApplication.instance()
         if app is not None:
             _filtro_escape = _EscapeFilter()

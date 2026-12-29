@@ -1,6 +1,6 @@
 [project]
 name = "Direct"
-version = "0.16.0"
+version = "0.16.1"
 description = "Modelagem direta, guias, posicionamento, medição e matrizes para FreeCAD"
 readme = "README.md"
 requires-python = ">=3.10"
