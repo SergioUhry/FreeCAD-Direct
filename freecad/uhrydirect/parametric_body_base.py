@@ -11,6 +11,9 @@ class ParametricBase:
     def __init__(self, obj, source):
         obj.addProperty('App::PropertyLink', 'Source', 'Direct',
                         'Objeto original editável; expandir Base_Direct na árvore.')
+        obj.addProperty('App::PropertyInteger', 'SchemaVersion', 'Direct',
+                        'Versão do esquema dos dados da Base_Direct')
+        obj.SchemaVersion = 1
         obj.Source = source
         obj.setEditorMode('Source', 1)
         obj.Proxy = self
@@ -52,9 +55,27 @@ class ParametricBase:
         if prop in dict(getattr(source, 'ExpressionEngine', [])):
             self.sync_dimensions(obj)
             return
-        setattr(source, prop, getattr(obj, prop))
+        # Alterar outro objeto dentro de onChanged precisa de transação própria
+        # para não cair fora do histórico de desfazer.
+        documento = getattr(obj, 'Document', None)
+        abriu = False
+        if documento is not None and not getattr(documento, 'Transacting', False):
+            try:
+                documento.openTransaction('Base_Direct - dimensão da fonte')
+                abriu = True
+            except Exception:
+                abriu = False
+        try:
+            setattr(source, prop, getattr(obj, prop))
+        finally:
+            if abriu:
+                documento.commitTransaction()
 
     def onDocumentRestored(self, obj):
+        if 'SchemaVersion' not in obj.PropertiesList:
+            obj.addProperty('App::PropertyInteger', 'SchemaVersion', 'Direct',
+                            'Versão do esquema dos dados da Base_Direct')
+            obj.SchemaVersion = 1
         self.sync_dimensions(obj)
 
     def execute(self, obj):
@@ -74,41 +95,36 @@ class ParametricBase:
         pass
 
 
-class ViewProviderParametricBase:
-    def __init__(self, view):
-        self.Object = view.Object
-        view.Proxy = self
+def __getattr__(nome):
+    """Compatibilidade: o ViewProvider vive em modulo proprio, só com interface.
 
-    def attach(self, view):
-        self.Object = view.Object
-
-    def claimChildren(self):
-        source = getattr(self.Object, 'Source', None)
-        return [source] if source is not None else []
-
-    def doubleClicked(self, view):
-        import FreeCADGui as Gui
-        source = getattr(view.Object, 'Source', None)
-        if source is None:
-            return False
-        Gui.Selection.clearSelection()
-        Gui.Selection.addSelection(source)
-        return True
-
-    def dumps(self):
-        return None
-
-    def loads(self, state):
-        pass
+    Arquivos .FCStd antigos guardam o caminho
+    ``uhrydirect.parametric_body_base.ViewProviderParametricBase``; este gancho
+    devolve a classe a partir do módulo novo quando ela é pedida.
+    """
+    if nome == 'ViewProviderParametricBase':
+        from .parametric_body_vp import ViewProviderParametricBase
+        return ViewProviderParametricBase
+    raise AttributeError("modulo 'parametric_body_base' nao tem atributo '%s'" % nome)
 
 
 def create_base(body, source, copy_appearance):
     base = body.newObject('PartDesign::FeaturePython', 'Base_Direct')
     base.Label = 'Base_Direct'
     ParametricBase(base, source)
-    ViewProviderParametricBase(base.ViewObject)
-    base.Proxy.execute(base)
+    try:
+        from .parametric_body_vp import ViewProviderParametricBase
+    except Exception:
+        ViewProviderParametricBase = None
+    if ViewProviderParametricBase is not None and hasattr(base, 'ViewObject'):
+        ViewProviderParametricBase(base.ViewObject)
     copy_appearance(source, base)
-    source.Visibility = False
+    try:
+        source.Visibility = False
+    except Exception:
+        pass
     body.Tip = base
+    # execute() só deve rodar por recompute, não por chamada direta.
+    if getattr(body, 'Document', None) is not None:
+        body.Document.recompute()
     return base

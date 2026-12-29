@@ -2,6 +2,23 @@
 
 As alterações são apresentadas por versão, da mais recente para a mais antiga.
 
+## 0.15.0 — 28/12/2026
+
+### Revisão do catálogo — M3: Base_Direct conforme a semântica PartDesign
+
+- **ViewProvider separado**: `ViewProviderParametricBase` passa a viver em
+  `parametric_body_vp.py`; o módulo de dados fica seguro para console.
+  O nome antigo continua acessível por `__getattr__` e pelo alias `uhrydirect/`.
+- **SchemaVersion**: propriedade de versão do esquema criada na Base_Direct e
+  complementada em `onDocumentRestored` para documentos antigos.
+- **Transação**: alterações de dimensão em `onChanged` abrem transação própria
+  quando o documento não está transacionando (`Document.Transacting`).
+- **`create_base`**: deixa de chamar `execute()` à mão e usa `Document.recompute()`;
+  a visibilidade da fonte e a cópia de aparência ficam protegidas.
+
+Validado com documento salvo e reaberto: Base_Direct restaurada, dimensão propagada para a
+fonte, Shape recalculado, `SchemaVersion` = 1.
+
 ## 0.14.3 — 28/12/2026
 
 ### Revisão do catálogo — L6 e fechamento do M8 (diálogos)
