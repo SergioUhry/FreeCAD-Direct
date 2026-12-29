@@ -4,4 +4,4 @@
 Pacote seguro para o modo console: não importa Qt nem FreeCADGui aqui.
 A interface fica em ``freecad.uhrydirect.init_gui``.
 """
-__version__ = "0.13.0"
+__version__ = "0.13.1"

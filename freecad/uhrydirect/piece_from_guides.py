@@ -22,6 +22,7 @@ import FreeCAD as App
 import FreeCADGui as Gui
 import Part
 import Sketcher
+from .diagnostics import registrar_falha
 
 try:
     from PySide import QtWidgets
@@ -96,8 +97,8 @@ def global_shape(obj):
         )
         if shape is not None and not shape.isNull():
             return shape
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("piece_from_guides.py:99", exc)
 
     if not hasattr(obj, "Shape") or obj.Shape is None or obj.Shape.isNull():
         raise ValueError(f"{obj.Label}: guia sem geometria válida.")
@@ -358,8 +359,8 @@ def create_body_sketch(doc, normal, corners):
         j = (i + 1) % 4
         try:
             sketch.addConstraint(Sketcher.Constraint("Coincident", i, 2, j, 1))
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("piece_from_guides.py:361", exc)
 
     return body, sketch
 
@@ -372,8 +373,8 @@ def open_native_pad(body, sketch):
     # Ajuda o Part Design a reconhecer o Body correto como ativo.
     try:
         Gui.activeDocument().activeView().setActiveObject("pdbody", body)
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("piece_from_guides.py:375", exc)
 
     try:
         Gui.runCommand("PartDesign_Pad", 0)
@@ -457,6 +458,6 @@ def run():
                 f"Peça pelas Guias {VERSION}",
                 str(exc),
             )
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("piece_from_guides.py:460", exc)
         return None

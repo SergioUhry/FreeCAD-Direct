@@ -3,6 +3,7 @@
 import FreeCAD as App
 import FreeCADGui as Gui
 from .parametric_body_base import create_base
+from .diagnostics import registrar_falha
 
 
 def placement_global(obj):
@@ -32,8 +33,8 @@ def encontrar_body(obj):
                 pai = metodo()
                 if pai is not None and getattr(pai, "TypeId", "") == "PartDesign::Body":
                     return pai
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("convert_to_body.py:35", exc)
 
     visitados = set()
     fila = [obj]
@@ -125,8 +126,8 @@ def copiar_aparencia(origem, destino):
                 prop,
                 getattr(origem.ViewObject, prop),
             )
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("convert_to_body.py:128", exc)
 
 
 def mover_sketch_para_body(body, sketch, global_antes):
@@ -236,8 +237,8 @@ def run():
             try:
                 doc.abortTransaction()
                 doc.recompute()
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("convert_to_body.py:239", exc)
 
             App.Console.PrintError(
                 "Direct — erro ao reutilizar Body existente:\n{}\n".format(erro)
@@ -318,8 +319,8 @@ def run():
         try:
             doc.abortTransaction()
             doc.recompute()
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("convert_to_body.py:321", exc)
 
         App.Console.PrintError(
             "Direct — erro ao converter para Body:\n{}\n".format(erro)

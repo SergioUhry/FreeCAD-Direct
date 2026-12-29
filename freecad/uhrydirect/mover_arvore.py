@@ -9,6 +9,7 @@ para ele. Features internas de PartDesign::Body não são movidas isoladamente.
 import math
 import FreeCAD as App
 import FreeCADGui as Gui
+from .diagnostics import registrar_falha
 
 
 TOL_POS_MM = 0.001
@@ -142,8 +143,8 @@ def pais_diretos(obj):
         pai = obj.getParentGeoFeatureGroup()
         if pai is not None:
             pais.append(pai)
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("mover_arvore.py:145", exc)
 
     for candidato in getattr(obj, "InList", []):
         if contem_objeto(candidato, obj) and candidato not in pais:
@@ -199,8 +200,8 @@ def esta_no_destino(objeto, destino):
     try:
         if objeto.getParentGeoFeatureGroup() is destino:
             return True
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("mover_arvore.py:202", exc)
 
     return False
 
@@ -398,8 +399,8 @@ def run():
                 try:
                     doc.abortTransaction()
                     doc.recompute()
-                except Exception:
-                    pass
+                except Exception as exc:
+                    registrar_falha("mover_arvore.py:401", exc)
 
                 App.Console.PrintError(
                     "Mover Objeto cancelado: {}\n".format(e)
@@ -471,8 +472,8 @@ def run():
                 try:
                     doc.abortTransaction()
                     doc.recompute()
-                except Exception:
-                    pass
+                except Exception as exc:
+                    registrar_falha("mover_arvore.py:474", exc)
 
                 App.Console.PrintError(
                     "Mover Objeto cancelado: {}\n".format(e)

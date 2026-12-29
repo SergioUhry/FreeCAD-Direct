@@ -6,6 +6,7 @@ import Part
 import Sketcher
 
 from PySide import QtCore
+from .diagnostics import registrar_falha
 
 
 TOL = 1.0e-7
@@ -91,8 +92,8 @@ def face_global_da_selecao(sel):
 
             face.Placement = pl_pais * face.Placement
             return face
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("draw_on_face.py:94", exc)
 
     face = sel.Object.Shape.getElement(nome_face).copy()
     face.Placement = placement_global(sel.Object) * face.Placement
@@ -233,8 +234,8 @@ def _global_shape(obj):
         )
         if shape is not None and not shape.isNull():
             return shape
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("draw_on_face.py:236", exc)
 
     try:
         shape = obj.Shape
@@ -242,8 +243,8 @@ def _global_shape(obj):
             result = shape.copy()
             result.Placement = placement_global(obj) * result.Placement
             return result
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("draw_on_face.py:245", exc)
 
     return None
 
@@ -264,8 +265,8 @@ def _is_guide(obj):
             try:
                 if bool(getattr(obj, name)):
                     return True
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("draw_on_face.py:267", exc)
     return False
 
 
@@ -326,8 +327,8 @@ def ocultar_objetos_na_frente(doc, face_global, obj_ref):
             try:
                 view_obj.Visibility = False
                 ocultados.append(nome)
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("draw_on_face.py:329", exc)
 
     return ocultados
 
@@ -441,8 +442,8 @@ def adicionar_referencias_construcao(sketch, face_global, sketch_global_placemen
         curve_name = ""
         try:
             curve_name = type(edge.Curve).__name__.lower()
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("draw_on_face.py:444", exc)
 
         if len(verts) >= 2 and "line" in curve_name:
             p1 = _local_point_from_global(verts[0].Point, sketch_global_placement)
@@ -498,8 +499,8 @@ def _profile_geometry_count(sketch):
 def _geometry_count(sketch):
     try:
         return int(sketch.GeometryCount)
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("draw_on_face.py:501", exc)
 
     try:
         return len(sketch.Geometry)
@@ -545,8 +546,8 @@ class _SketchPadSession:
     def stop(self):
         try:
             self.timer.stop()
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("draw_on_face.py:548", exc)
 
     def restore_visibility(self):
         try:
@@ -563,8 +564,8 @@ class _SketchPadSession:
                 continue
             try:
                 obj.ViewObject.Visibility = True
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("draw_on_face.py:566", exc)
 
     def cancel(self):
         global _active_session
@@ -683,8 +684,8 @@ def run():
     if _active_session is not None:
         try:
             _active_session.cancel()
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("draw_on_face.py:686", exc)
         _active_session = None
 
     ocultados = []
@@ -721,22 +722,22 @@ def run():
             try:
                 doc.abortTransaction()
                 doc.recompute()
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("draw_on_face.py:724", exc)
 
             for nome_obj in ocultados:
                 obj = doc.getObject(nome_obj)
                 if obj is not None:
                     try:
                         obj.ViewObject.Visibility = True
-                    except Exception:
-                        pass
+                    except Exception as exc:
+                        registrar_falha("draw_on_face.py:732", exc)
             raise
 
         try:
             Gui.ActiveDocument.ActiveView.setActiveObject("pdbody", body)
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("draw_on_face.py:738", exc)
 
         Gui.Selection.clearSelection()
         Gui.Selection.addSelection(sketch)
@@ -791,8 +792,8 @@ def run():
             if obj is not None:
                 try:
                     obj.ViewObject.Visibility = True
-                except Exception:
-                    pass
+                except Exception as exc:
+                    registrar_falha("draw_on_face.py:794", exc)
 
         App.Console.PrintError(
             "Direct — erro ao criar Sketch na face:\n{}\n".format(erro)

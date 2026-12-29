@@ -5,6 +5,7 @@ import FreeCAD as App
 import FreeCADGui
 
 from . import __version__ as _verDirect
+from .diagnostics import registrar_falha
 
 
 try:
@@ -77,8 +78,8 @@ class DirectWorkbench(Workbench):
             from .guide_intersection_snap import is_active, set_enabled
             if is_active():
                 set_enabled(False)
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("init_gui.py:80", exc)
 
     def ContextMenu(self, recipient):
         from .commands import COMMAND_IDS

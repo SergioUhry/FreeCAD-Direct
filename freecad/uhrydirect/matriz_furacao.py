@@ -1,6 +1,7 @@
 import FreeCAD as App
 import FreeCADGui as Gui
 import Part
+from .diagnostics import registrar_falha
 
 try:
     from PySide import QtCore, QtWidgets
@@ -260,8 +261,8 @@ def recurso_anterior(body, fonte):
         try:
             if not candidato.Shape.isNull() and len(candidato.Shape.Solids) > 0:
                 return candidato
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("matriz_furacao.py:263", exc)
     return None
 
 
@@ -363,8 +364,8 @@ def cortar_em_conjunto(forma_base, cortadores):
 
     try:
         resultado = resultado.removeSplitter()
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("matriz_furacao.py:366", exc)
 
     if resultado.isNull() or not resultado.isValid():
         raise ValueError("O corte conjunto produziu uma forma invalida.")
@@ -395,8 +396,8 @@ def copiar_aparencia(origem, destino):
     ):
         try:
             setattr(destino.ViewObject, atributo, getattr(origem.ViewObject, atributo))
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("matriz_furacao.py:398", exc)
 
 
 def garantir_propriedade(obj, tipo, nome, grupo="Matriz"):
@@ -429,8 +430,8 @@ def matriz_existente_para_fonte(fonte):
         try:
             if resolver_link(obj.OperacaoOriginal) == fonte:
                 candidatas.append(obj)
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("matriz_furacao.py:432", exc)
 
     if not candidatas:
         return None

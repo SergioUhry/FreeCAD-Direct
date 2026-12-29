@@ -2,6 +2,16 @@
 
 As alterações são apresentadas por versão, da mais recente para a mais antiga.
 
+## 0.13.1 — 28/12/2026
+
+### Revisão do catálogo — M7: exceções absorvidas deixam rastro
+
+- Novo módulo `diagnostics.py` com `registrar_falha(local, exc)`: grava no log do
+  FreeCAD (Report view) a origem e o tipo da exceção, sem interromper o fluxo.
+- 148 blocos `except Exception: pass` (e `except: pass`) convertidos para registro.
+- Restam 6 capturas estreitas de propósito em `mostrar_ramo.py`
+  (`AttributeError, TypeError, RuntimeError`), usadas como queda segura de UI.
+
 ## 0.13.0 — 28/12/2026
 
 ### Revisão do catálogo — onda 3 / H1: layout moderno

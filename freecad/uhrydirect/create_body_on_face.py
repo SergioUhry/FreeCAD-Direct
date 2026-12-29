@@ -3,6 +3,7 @@
 import FreeCAD as App
 import FreeCADGui as Gui
 import Part
+from .diagnostics import registrar_falha
 
 TOL = 1.0e-7
 
@@ -46,8 +47,8 @@ def encontrar_body(obj):
                 pai = metodo()
                 if pai is not None and getattr(pai, 'TypeId', '') == 'PartDesign::Body':
                     return pai
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("create_body_on_face.py:49", exc)
 
     visitados = set()
     fila = [obj]
@@ -112,8 +113,8 @@ def copiar_aparencia(origem, destino):
     ):
         try:
             setattr(destino.ViewObject, prop, getattr(origem.ViewObject, prop))
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("create_body_on_face.py:115", exc)
 
 
 def face_global_da_selecao(sel):
@@ -130,8 +131,8 @@ def face_global_da_selecao(sel):
             pl_pais = pl_global_obj * pl_local_obj.inverse()
             face.Placement = pl_pais * face.Placement
             return face
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("create_body_on_face.py:133", exc)
 
     face = sel.Object.Shape.getElement(nome_face).copy()
     face.Placement = placement_global(sel.Object) * face.Placement
@@ -142,8 +143,8 @@ def eh_face_plana(face):
     try:
         if isinstance(face.Surface, Part.Plane):
             return True
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("create_body_on_face.py:145", exc)
 
     try:
         return 'plane' in type(face.Surface).__name__.lower()
@@ -247,8 +248,8 @@ def _add_edge_as_profile(sketch, edge, sketch_global):
     curve_name = ''
     try:
         curve_name = type(edge.Curve).__name__.lower()
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("create_body_on_face.py:250", exc)
 
     if len(verts) >= 2 and 'line' in curve_name:
         p1 = _local_point(verts[0].Point, sketch_global)
@@ -265,8 +266,8 @@ def _add_edge_as_profile(sketch, edge, sketch_global):
                 False,
             )
             return 1
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("create_body_on_face.py:268", exc)
 
     # Arcos circulares e curvas suaves: primeiro tenta arco exato por 3 pontos.
     try:
@@ -279,8 +280,8 @@ def _add_edge_as_profile(sketch, edge, sketch_global):
         if (p2 - p1).Length > 1.0e-7 and 'circle' in curve_name:
             sketch.addGeometry(Part.Arc(p1, pm, p2), False)
             return 1
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("create_body_on_face.py:282", exc)
 
     # Fallback para curvas não suportadas diretamente: aproximação segmentada.
     try:
@@ -355,8 +356,8 @@ def criar_sketch_no_body(body, face_global, frame_global):
 def abrir_pad(body, sketch):
     try:
         Gui.ActiveDocument.ActiveView.setActiveObject('pdbody', body)
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("create_body_on_face.py:358", exc)
 
     Gui.Selection.clearSelection()
     Gui.Selection.addSelection(sketch)
@@ -425,8 +426,8 @@ def run():
             try:
                 doc.abortTransaction()
                 doc.recompute()
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("create_body_on_face.py:428", exc)
             raise
 
         abrir_pad(body, sketch)

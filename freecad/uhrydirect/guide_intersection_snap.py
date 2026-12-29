@@ -14,6 +14,7 @@ import FreeCAD as App
 import FreeCADGui as Gui
 import Part
 from pivy import coin
+from .diagnostics import registrar_falha
 
 try:
     from PySide import QtCore, QtGui
@@ -97,8 +98,8 @@ def guide_shape_global(obj):
         )
         if shape is not None and not shape.isNull():
             return shape
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("guide_intersection_snap.py:100", exc)
 
     if not hasattr(obj, "Shape") or obj.Shape is None or obj.Shape.isNull():
         raise ValueError(f"{obj.Label}: guia sem geometria valida.")
@@ -189,8 +190,8 @@ def capture_intersections(doc):
     for obj in guides:
         try:
             lines.append(guide_line_data(obj))
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_intersection_snap.py:192", exc)
 
     hits = []
     for i in range(len(lines)):
@@ -318,8 +319,8 @@ class SnapGuideIntersections(QtCore.QObject):
             toolbar = snapper.get_snap_toolbar()
             if toolbar is not None:
                 return toolbar
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_intersection_snap.py:321", exc)
         return getattr(snapper, "toolbar", None)
 
     def _snapshot_and_lock_toolbar_actions(self, snapper):
@@ -360,13 +361,13 @@ class SnapGuideIntersections(QtCore.QObject):
             try:
                 action.setChecked(False)
                 action.setEnabled(False)
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("guide_intersection_snap.py:363", exc)
             finally:
                 try:
                     action.blockSignals(bool(previous))
-                except Exception:
-                    pass
+                except Exception as exc:
+                    registrar_falha("guide_intersection_snap.py:368", exc)
 
     def _disable_native_modes(self, snapper):
         """Desliga os modos nativos pela API oficial do Draft Snapper.
@@ -389,8 +390,8 @@ class SnapGuideIntersections(QtCore.QObject):
             for mode in modes:
                 try:
                     toggle(mode, False)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    registrar_falha("guide_intersection_snap.py:392", exc)
 
         # Fallback: garante que nenhum modo permaneceu ligado, mesmo em build
         # onde toggle_snap nao esteja disponivel ou tenha falhado.
@@ -404,8 +405,8 @@ class SnapGuideIntersections(QtCore.QObject):
                         del active[:]
                     except Exception:
                         setattr(snapper, "active_snaps", [])
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_intersection_snap.py:407", exc)
 
     def _direct_snap_wrapper(self, snapper, screenpos, *args, **kwargs):
         """Wrapper do Snapper.snap usado por comandos Draft (inclusive Move)."""
@@ -437,8 +438,8 @@ class SnapGuideIntersections(QtCore.QObject):
             # Evita que informacao de um snap nativo anterior seja reaproveitada.
             if hasattr(snapper, "lastSnappedObject"):
                 snapper.lastSnappedObject = None
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_intersection_snap.py:440", exc)
 
         return p
 
@@ -481,8 +482,8 @@ class SnapGuideIntersections(QtCore.QObject):
             return
         try:
             snapper.snap = original
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_intersection_snap.py:484", exc)
 
     def _event_position_from_args(self, args, kwargs):
         """Extrai a posição de tela usada pelos comandos Draft."""
@@ -493,8 +494,8 @@ class SnapGuideIntersections(QtCore.QObject):
                 if pos is not None:
                     try:
                         return (int(pos[0]), int(pos[1]))
-                    except Exception:
-                        pass
+                    except Exception as exc:
+                        registrar_falha("guide_intersection_snap.py:496", exc)
         return None
 
     def _patch_draft_getpoint(self):
@@ -585,8 +586,8 @@ class SnapGuideIntersections(QtCore.QObject):
             return
         try:
             setattr(module, name, original)
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_intersection_snap.py:588", exc)
 
     def _enforce_native_snap_exclusive(self):
         if not self.native_snap_locked:
@@ -618,13 +619,13 @@ class SnapGuideIntersections(QtCore.QObject):
                 action.setEnabled(bool(enabled))
                 if action.isCheckable():
                     action.setChecked(bool(checked))
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("guide_intersection_snap.py:621", exc)
             finally:
                 try:
                     action.blockSignals(bool(previous))
-                except Exception:
-                    pass
+                except Exception as exc:
+                    registrar_falha("guide_intersection_snap.py:626", exc)
         self.native_snap_actions = {}
 
         state = self.native_snap_state
@@ -646,8 +647,8 @@ class SnapGuideIntersections(QtCore.QObject):
             for mode in saved:
                 try:
                     toggle(mode, True)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    registrar_falha("guide_intersection_snap.py:649", exc)
         else:
             try:
                 active = getattr(snapper, "active_snaps", None)
@@ -656,8 +657,8 @@ class SnapGuideIntersections(QtCore.QObject):
                         active.extend(saved)
                     except Exception:
                         setattr(snapper, "active_snaps", saved)
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("guide_intersection_snap.py:659", exc)
 
         App.Console.PrintMessage(
             "[Snap Cruzamento Guias] snaps nativos restaurados: {}\n".format(
@@ -714,8 +715,8 @@ class SnapGuideIntersections(QtCore.QObject):
         saved_modes = []
         try:
             saved_modes = list((self.native_snap_state or {}).get("active_snaps", []) or [])
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_intersection_snap.py:717", exc)
         App.Console.PrintMessage(
             f"[Snap Cruzamento Guias] ATIVO EXCLUSIVO — "
             f"{len(self.intersections)} cruzamento(s); snaps nativos bloqueados.\n"
@@ -734,24 +735,24 @@ class SnapGuideIntersections(QtCore.QObject):
         if observador is not None:
             try:
                 App.removeDocumentObserver(observador)
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("guide_intersection_snap.py:737", exc)
             self._document_observer = None
 
         try:
             if self.refresh_timer is not None:
                 self.refresh_timer.stop()
                 self.refresh_timer.deleteLater()
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_intersection_snap.py:745", exc)
         self.refresh_timer = None
 
         try:
             if self.native_lock_timer is not None:
                 self.native_lock_timer.stop()
                 self.native_lock_timer.deleteLater()
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_intersection_snap.py:753", exc)
         self.native_lock_timer = None
 
         self._remove_callbacks()
@@ -764,8 +765,8 @@ class SnapGuideIntersections(QtCore.QObject):
             self.main_window.statusBar().showMessage(
                 "SNAP GUIAS: DESATIVADO", 3000
             )
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_intersection_snap.py:767", exc)
 
         App.Console.PrintMessage(
             f"[Snap Cruzamento Guias] DESATIVADO.\n"
@@ -802,8 +803,8 @@ class SnapGuideIntersections(QtCore.QObject):
 
         try:
             self.refresh_intersections()
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_intersection_snap.py:805", exc)
 
     def refresh_intersections(self):
         if self.doc is None:
@@ -825,8 +826,8 @@ class SnapGuideIntersections(QtCore.QObject):
             pick = coin.SoPickStyle()
             pick.style = coin.SoPickStyle.UNPICKABLE
             root.addChild(pick)
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_intersection_snap.py:828", exc)
 
         color = coin.SoBaseColor()
         color.rgb = (1.0, 0.35, 0.0)
@@ -858,8 +859,8 @@ class SnapGuideIntersections(QtCore.QObject):
         try:
             if self.scene is not None and self.marker_switch is not None:
                 self.scene.removeChild(self.marker_switch)
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_intersection_snap.py:861", exc)
         self.marker_switch = None
         self.marker_root = None
         self.marker_coords = None
@@ -897,12 +898,12 @@ class SnapGuideIntersections(QtCore.QObject):
             return
         try:
             self.main_window.statusBar().removeWidget(self.status_widget)
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_intersection_snap.py:900", exc)
         try:
             self.status_widget.deleteLater()
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_intersection_snap.py:904", exc)
         self.status_widget = None
         self.status_label = None
 
@@ -962,8 +963,8 @@ class SnapGuideIntersections(QtCore.QObject):
                 scale = (b - a).Length
                 if scale > 1e-9:
                     return scale
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("guide_intersection_snap.py:965", exc)
 
         return 1.0
 
@@ -1021,8 +1022,8 @@ class SnapGuideIntersections(QtCore.QObject):
                 if dpr > 0.0 and abs(dpr - 1.0) > 1.0e-6:
                     add(mx * dpr, my * dpr)
                     add(mx / dpr, my / dpr)
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_intersection_snap.py:1024", exc)
 
         return pairs
 
@@ -1122,26 +1123,26 @@ class SnapGuideIntersections(QtCore.QObject):
                     self.view.removeEventCallbackPivy(
                         coin.SoLocation2Event.getClassTypeId(), self.move_cb
                     )
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("guide_intersection_snap.py:1125", exc)
             try:
                 if self.mouse_cb is not None:
                     self.view.removeEventCallbackPivy(
                         coin.SoMouseButtonEvent.getClassTypeId(), self.mouse_cb
                     )
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("guide_intersection_snap.py:1132", exc)
         else:
             try:
                 if self.move_cb is not None:
                     self.view.removeEventCallback("SoLocation2Event", self.move_cb)
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("guide_intersection_snap.py:1138", exc)
             try:
                 if self.mouse_cb is not None:
                     self.view.removeEventCallback("SoMouseButtonEvent", self.mouse_cb)
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("guide_intersection_snap.py:1143", exc)
 
         self.move_cb = None
         self.mouse_cb = None
@@ -1194,8 +1195,8 @@ class SnapGuideIntersections(QtCore.QObject):
             try:
                 if event_callback is not None:
                     event_callback.setHandled()
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("guide_intersection_snap.py:1197", exc)
             return True
 
         self.pending_hit = {
@@ -1207,8 +1208,8 @@ class SnapGuideIntersections(QtCore.QObject):
         try:
             if event_callback is not None:
                 event_callback.setHandled()
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_intersection_snap.py:1210", exc)
 
         # Alterar documento/selection fora do callback Coin3D e mais seguro.
         QtCore.QTimer.singleShot(0, self._lock_deferred)
@@ -1219,8 +1220,8 @@ class SnapGuideIntersections(QtCore.QObject):
             event = cb.getEvent()
             pos = event.getPosition()
             self._handle_move((int(pos[0]), int(pos[1])))
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_intersection_snap.py:1222", exc)
 
     def _on_mouse_pivy(self, cb):
         if not self.active or self.current_hit is None:
@@ -1232,8 +1233,8 @@ class SnapGuideIntersections(QtCore.QObject):
                 and event.getState() == coin.SoButtonEvent.DOWN
             ):
                 self._request_lock(cb)
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_intersection_snap.py:1235", exc)
 
     def _on_move_dict(self, info):
         pos = info.get("Position")
@@ -1272,14 +1273,14 @@ class SnapGuideIntersections(QtCore.QObject):
                 )
                 obj.UhrySnapTemporario = True
                 obj.setEditorMode("UhrySnapTemporario", 1)
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("guide_intersection_snap.py:1275", exc)
 
             try:
                 obj.ViewObject.PointSize = 8.0
                 obj.ViewObject.PointColor = (1.0, 0.35, 0.0)
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("guide_intersection_snap.py:1281", exc)
 
         return obj
 
@@ -1342,8 +1343,8 @@ class SnapGuideIntersections(QtCore.QObject):
             if obj is not None:
                 doc.removeObject(obj.Name)
                 doc.recompute()
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_intersection_snap.py:1345", exc)
 
 
 # ============================================================
@@ -1356,8 +1357,8 @@ def _remove_controller_attr(main):
     except Exception:
         try:
             setattr(main, CONTROLLER_ATTR, None)
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_intersection_snap.py:1359", exc)
 
 
 def _action_matches_snap(action):
@@ -1394,13 +1395,13 @@ def force_ui_unchecked():
             try:
                 if action.isCheckable():
                     action.setChecked(False)
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("guide_intersection_snap.py:1397", exc)
             finally:
                 try:
                     action.blockSignals(bool(previous))
-                except Exception:
-                    pass
+                except Exception as exc:
+                    registrar_falha("guide_intersection_snap.py:1402", exc)
         return True
     except Exception:
         return False
@@ -1412,8 +1413,8 @@ def schedule_force_ui_unchecked():
         QtCore.QTimer.singleShot(0, force_ui_unchecked)
         QtCore.QTimer.singleShot(150, force_ui_unchecked)
         QtCore.QTimer.singleShot(500, force_ui_unchecked)
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("guide_intersection_snap.py:1415", exc)
 
 
 def active_controller():
@@ -1421,8 +1422,8 @@ def active_controller():
         controller = getattr(Gui.getMainWindow(), CONTROLLER_ATTR, None)
         if controller is not None and bool(getattr(controller, "active", False)):
             return controller
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("guide_intersection_snap.py:1424", exc)
     return None
 
 
@@ -1449,14 +1450,14 @@ def reset_runtime_state():
         if existing is not None:
             try:
                 existing.stop()
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("guide_intersection_snap.py:1452", exc)
         _remove_controller_attr(main)
         force_ui_unchecked()
         try:
             Gui.updateCommands()
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_intersection_snap.py:1458", exc)
         schedule_force_ui_unchecked()
         return True
     except Exception:
@@ -1482,8 +1483,8 @@ def set_enabled(enabled):
         if existing is not None:
             try:
                 existing.stop()
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("guide_intersection_snap.py:1485", exc)
             _remove_controller_attr(main)
 
         controller = SnapGuideIntersections()
@@ -1494,8 +1495,8 @@ def set_enabled(enabled):
         except Exception:
             try:
                 controller.stop()
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("guide_intersection_snap.py:1497", exc)
             _remove_controller_attr(main)
             raise
 
@@ -1536,8 +1537,8 @@ def run_command(desired_state=None):
 
         try:
             Gui.updateCommands()
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_intersection_snap.py:1539", exc)
         return True
     except Exception as exc:
         App.Console.PrintError(
@@ -1550,7 +1551,7 @@ def run_command(desired_state=None):
                 "Snap Cruzamento Guias",
                 str(exc),
             )
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_intersection_snap.py:1553", exc)
         return False
 

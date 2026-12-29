@@ -19,6 +19,7 @@ import Part
 import math
 
 from PySide import QtWidgets, QtCore
+from .diagnostics import registrar_falha
 
 
 DOCK_NAME = "MedidorXYZDock_Uhry"
@@ -40,8 +41,8 @@ def _circle_center_vertex(edge):
     try:
         c = edge.Curve.Center
         return Part.Vertex(App.Vector(float(c.x), float(c.y), float(c.z)))
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("medidor_xyz.py:43", exc)
 
     try:
         u = (float(edge.FirstParameter) + float(edge.LastParameter)) / 2.0
@@ -124,8 +125,8 @@ def _safe_unit(v):
         if u.Length > 1e-9:
             length = float(u.Length)
             return App.Vector(u.x / length, u.y / length, u.z / length)
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("medidor_xyz.py:127", exc)
     return App.Vector(1, 0, 0)
 
 
@@ -160,8 +161,8 @@ def _set_if_exists(obj, prop, value):
         if hasattr(obj, prop):
             setattr(obj, prop, value)
             return True
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("medidor_xyz.py:163", exc)
     return False
 
 
@@ -227,8 +228,8 @@ def _create_draft_dimension(doc, group, start, end, dimline, label, scale):
 
     try:
         group.addObject(dim)
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("medidor_xyz.py:230", exc)
 
     return dim
 
@@ -511,8 +512,8 @@ class MedidorXYZDock(QtWidgets.QDockWidget):
             for obj in objs:
                 try:
                     doc.removeObject(obj.Name)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    registrar_falha("medidor_xyz.py:514", exc)
             doc.recompute()
             doc.commitTransaction()
             self.cota_info.setText(
@@ -545,8 +546,8 @@ def run():
     # Largura inicial compacta; o painel continua redimensionável.
     try:
         main_window.resizeDocks([dock], [245], QtCore.Qt.Horizontal)
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("medidor_xyz.py:548", exc)
 
 
 # A execução é feita por run(), chamada pelo comando da bancada.

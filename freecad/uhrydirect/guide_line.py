@@ -22,6 +22,7 @@ from pivy import coin
 
 
 from PySide import QtCore, QtGui, QtWidgets
+from .diagnostics import registrar_falha
 
 
 GROUP_NAME = "Direct_Guias_Referencia"
@@ -262,13 +263,13 @@ def is_guide_object(obj):
     try:
         if DIRECT_GUIDE_FLAG in props and bool(getattr(obj, DIRECT_GUIDE_FLAG, False)):
             return True
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("guide_line.py:265", exc)
     try:
         if GUIDE_FLAG in props and bool(getattr(obj, GUIDE_FLAG, False)):
             return True
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("guide_line.py:270", exc)
     return str(getattr(obj, "Name", "")).startswith("UhryGuia")
 
 
@@ -288,8 +289,8 @@ def global_object_shape(obj):
         )
         if shape is not None and not shape.isNull():
             return shape
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("guide_line.py:291", exc)
 
     if hasattr(obj, "Shape") and obj.Shape is not None and not obj.Shape.isNull():
         shape = obj.Shape.copy()
@@ -301,8 +302,8 @@ def global_object_shape(obj):
         except Exception:
             try:
                 shape.Placement = obj.Placement * shape.Placement
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("guide_line.py:304", exc)
         return shape
 
     raise ValueError(f"{obj.Label}: objeto sem geometria válida.")
@@ -769,20 +770,20 @@ def show_guides_while_sketching(doc):
         group = doc.getObject(GROUP_NAME)
         if group and getattr(group, "ViewObject", None):
             group.ViewObject.Visibility = True
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("guide_line.py:772", exc)
 
     for guide in all_guides(doc):
         try:
             if guide.ViewObject:
                 guide.ViewObject.Visibility = True
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_line.py:779", exc)
 
     try:
         Gui.activeDocument().activeView().redraw()
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("guide_line.py:784", exc)
 
 
 
@@ -797,8 +798,8 @@ def _direct_container_parents(obj):
             group = getattr(parent, "Group", None)
             if group is not None and obj in list(group):
                 parents.append(parent)
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_line.py:800", exc)
     return parents
 
 
@@ -851,8 +852,8 @@ def _remove_from_direct_geo_containers(obj):
             except Exception:
                 try:
                     parent.removeObjectsFromDocument([obj.Name])
-                except Exception:
-                    pass
+                except Exception as exc:
+                    registrar_falha("guide_line.py:854", exc)
 
 
 def _sync_sketch_scope_with_guide(sketch, guide, desired_global_placement=None):
@@ -905,8 +906,8 @@ def enter_sketch_edit_with_guides(doc, sketch):
     try:
         QtCore.QTimer.singleShot(0, lambda: show_guides_while_sketching(doc))
         QtCore.QTimer.singleShot(80, lambda: show_guides_while_sketching(doc))
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("guide_line.py:908", exc)
 
 def create_or_open_sketch_on_guide(doc, plane_choice, import_external=True, open_edit=True):
 
@@ -1075,8 +1076,8 @@ def _computed_auto_length(doc):
         diag = bb.DiagonalLength
         if diag > 0:
             return min(max(diag * 3.0, 1000.0), 1000000.0)
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("guide_line.py:1078", exc)
     return 15000.0
 
 
@@ -1175,8 +1176,8 @@ class DirectGuideTool(QtCore.QObject):
         style.lineWidth = 3.0
         try:
             style.linePattern = 0x00FF
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_line.py:1178", exc)
 
         coords = coin.SoCoordinate3()
         coords.point.setNum(2)
@@ -1263,8 +1264,8 @@ class DirectGuideTool(QtCore.QObject):
             dominant = max(comps, key=comps.get)
             if comps[dominant] >= 0.999:
                 return {"X": "YZ", "Y": "XZ", "Z": "XY"}[dominant]
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_line.py:1266", exc)
         return axis_name
 
     def _offset_from_world_point(self, axis_name, point):
@@ -1351,8 +1352,8 @@ class DirectGuideTool(QtCore.QObject):
                 scale = (b - a).Length
                 if scale > 1e-9:
                     return scale
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("guide_line.py:1354", exc)
         return 1.0
 
     def _refresh_snap_intersections(self):
@@ -1430,8 +1431,8 @@ class DirectGuideTool(QtCore.QObject):
             hit_point = App.Vector(
                 float(data["x"]), float(data["y"]), float(data["z"])
             )
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_line.py:1433", exc)
 
         obj = self.doc.getObject(object_name) if object_name else None
         edge = None
@@ -1498,8 +1499,8 @@ class DirectGuideTool(QtCore.QObject):
                 offset, separation = self._offset_for_axis(axis_name, pos)
                 if offset is not None:
                     candidates.append((separation, axis_name, offset))
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("guide_line.py:1501", exc)
 
         if not candidates:
             return self.auto_axis, self.current_offset
@@ -1540,8 +1541,8 @@ class DirectGuideTool(QtCore.QObject):
         overlay.setObjectName("DirectGuideMeasureOverlay")
         try:
             overlay.setFrameShape(QtWidgets.QFrame.NoFrame)
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_line.py:1543", exc)
 
         # A caixa não intercepta cliques do viewport. O campo continua recebendo
         # teclado porque o foco é atribuído programaticamente.
@@ -1550,8 +1551,8 @@ class DirectGuideTool(QtCore.QObject):
             if attr is None:
                 attr = QtCore.Qt.WidgetAttribute.WA_TransparentForMouseEvents
             overlay.setAttribute(attr, True)
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_line.py:1553", exc)
 
         overlay.setStyleSheet(
             "QFrame#DirectGuideMeasureOverlay {"
@@ -1580,8 +1581,8 @@ class DirectGuideTool(QtCore.QObject):
             if align_right is None:
                 align_right = QtCore.Qt.AlignmentFlag.AlignRight
             edit.setAlignment(align_right)
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_line.py:1583", exc)
         edit.textChanged.connect(self._on_measure_text_changed)
 
         unit_lbl = QtWidgets.QLabel("mm")
@@ -1604,12 +1605,12 @@ class DirectGuideTool(QtCore.QObject):
         if self.measure_overlay is not None:
             try:
                 self.measure_overlay.hide()
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("guide_line.py:1607", exc)
             try:
                 self.measure_overlay.deleteLater()
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("guide_line.py:1611", exc)
 
         self.measure_overlay = None
         self.measure_edit = None
@@ -1638,8 +1639,8 @@ class DirectGuideTool(QtCore.QObject):
 
             self.measure_overlay.move(x, y)
             self.measure_overlay.raise_()
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_line.py:1641", exc)
 
     def focus_measure(self, select_all=False):
         if self.measure_edit is None:
@@ -1657,8 +1658,8 @@ class DirectGuideTool(QtCore.QObject):
         if select_all:
             try:
                 self.measure_edit.selectAll()
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("guide_line.py:1660", exc)
 
     def _parse_numeric(self):
         raw = self.numeric_buffer.strip().replace(',', '.')
@@ -1739,8 +1740,8 @@ class DirectGuideTool(QtCore.QObject):
             except Exception:
                 try:
                     self.measure_edit.blockSignals(False)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    registrar_falha("guide_line.py:1742", exc)
 
         if self.measure_unit is not None:
             try:
@@ -1915,16 +1916,16 @@ class DirectGuideTool(QtCore.QObject):
                 self.view.removeEventCallback(
                     "SoLocation2Event", self._move_cb
                 )
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_line.py:1918", exc)
 
         try:
             if self._mouse_cb is not None:
                 self.view.removeEventCallback(
                     "SoMouseButtonEvent", self._mouse_cb
                 )
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_line.py:1926", exc)
 
         self._move_cb = None
         self._mouse_cb = None
@@ -1932,8 +1933,8 @@ class DirectGuideTool(QtCore.QObject):
         try:
             if self._ghost_root is not None:
                 self._scene.removeChild(self._ghost_root)
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("guide_line.py:1935", exc)
 
         self._ghost_root = None
         self._ghost_coords = None
@@ -1991,8 +1992,8 @@ class DirectGuideTool(QtCore.QObject):
         except Exception as exc:
             try:
                 self.doc.abortTransaction()
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("guide_line.py:1994", exc)
 
             App.Console.PrintError(
                 "Linha Guia 2.5 — erro ao confirmar: {}\n".format(exc)
@@ -2003,8 +2004,8 @@ class DirectGuideTool(QtCore.QObject):
                     "Linha Guia",
                     "Não foi possível criar a guia:\n{}".format(exc),
                 )
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("guide_line.py:2006", exc)
 
         finally:
             self.pending_action = None
@@ -2073,8 +2074,8 @@ def run():
     )
     try:
         Gui.getMainWindow().statusBar().showMessage(mensagem, 5000)
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("guide_line.py:2076", exc)
     App.Console.PrintMessage("[Direct - Linha Guia] " + mensagem + "\n")
     return
 

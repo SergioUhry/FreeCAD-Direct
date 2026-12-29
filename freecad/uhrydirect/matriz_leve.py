@@ -21,6 +21,7 @@ import FreeCAD as App
 import FreeCADGui as Gui
 import Part
 from draftmake.make_orthoarray import make_ortho_array
+from .diagnostics import registrar_falha
 
 try:
     from PySide import QtCore, QtWidgets
@@ -55,8 +56,8 @@ def body_for(obj):
         p = obj.getParentGeoFeatureGroup()
         if p and p.TypeId == 'PartDesign::Body':
             return p
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("matriz_leve.py:58", exc)
     return obj
 
 
@@ -128,8 +129,8 @@ def copy_view_style(source, target):
         try:
             if hasattr(sv, prop) and hasattr(tv, prop):
                 setattr(tv, prop, getattr(sv, prop))
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("matriz_leve.py:131", exc)
 
 
 def _inherit_material(obj):
@@ -234,8 +235,8 @@ def ensure_opposite_properties(container):
         add_prop(container, 'App::PropertyLength', 'UhryTotal' + axis, 'Total externo ao aplicar pela macro')
         try:
             container.setEditorMode('UhryTotal' + axis, 1)
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("matriz_leve.py:237", exc)
 
 
 def is_opposite_array(obj):
@@ -246,8 +247,8 @@ def is_opposite_array(obj):
 def _clear_expression(obj, prop):
     try:
         obj.setExpression(prop, None)
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("matriz_leve.py:249", exc)
 
 
 def _set_expression(obj, prop, expr):
@@ -296,8 +297,8 @@ def ensure_dynamic_totals(array, source=None):
             _clear_expression(array, span_name)
             try:
                 setattr(array, span_name, own_spans[i])
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("matriz_leve.py:299", exc)
 
         component = axis.lower()
         if is_opposite and logical_name in getattr(array, 'PropertiesList', []):
@@ -319,14 +320,14 @@ def ensure_dynamic_totals(array, source=None):
             try:
                 count = int(getattr(array, 'Number' + axis))
                 setattr(array, total_name, own_spans[i] + (count - 1) * logical_value)
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("matriz_leve.py:322", exc)
 
         try:
             array.setEditorMode(span_name, 1)
             array.setEditorMode(total_name, 1)
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("matriz_leve.py:328", exc)
 
 def configure_follow_source(array, source, gaps, steps, counts):
     """Em matriz sobre matriz, preserva o VÃO entre conjuntos.
@@ -349,8 +350,8 @@ def configure_follow_source(array, source, gaps, steps, counts):
         _clear_expression(array, gap_name)
         try:
             setattr(array, gap_name, gaps[i])
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("matriz_leve.py:352", exc)
 
         if counts[i] <= 1:
             continue
@@ -934,8 +935,8 @@ def run():
             dialog.opposite_axis.setEnabled(False)
             dialog.opposite.setToolTip('A origem já é uma matriz. Esta etapa repete o conjunto inteiro.')
             dialog.setWindowTitle('Matriz Leve — Criar matriz sobre matriz')
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("matriz_leve.py:937", exc)
 
     (dialog.exec if hasattr(dialog, 'exec') else dialog.exec_)()
 

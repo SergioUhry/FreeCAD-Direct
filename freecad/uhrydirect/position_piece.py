@@ -35,6 +35,7 @@ import FreeCAD as App
 import FreeCADGui as Gui
 
 import Part
+from .diagnostics import registrar_falha
 
 doc = None
 
@@ -618,8 +619,8 @@ def eh_linha_guia(obj):
             return True
         if GUIDE_FLAG in props and bool(getattr(obj, GUIDE_FLAG, False)):
             return True
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("position_piece.py:621", exc)
 
     return str(getattr(obj, "Name", "")).startswith(("UhryGuia", "DirectGuia"))
 

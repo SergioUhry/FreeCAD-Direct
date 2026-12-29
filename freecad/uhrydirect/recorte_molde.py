@@ -14,6 +14,7 @@ import FreeCADGui as Gui
 import Part
 
 from PySide import QtWidgets
+from .diagnostics import registrar_falha
 
 
 # Tipos que aceitam receber Shape novo sem perder a identidade da peça.
@@ -64,8 +65,8 @@ def _aplicar_na_peca(doc, peca, cortada):
         peca.Shape = cortada
         try:
             doc.recompute()
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("recorte_molde.py:67", exc)
         if abs(peca.Shape.Volume - cortada.Volume) < 1e-6:
             return peca, False
 
@@ -82,13 +83,13 @@ def _aplicar_na_peca(doc, peca, cortada):
                 break
         if pai is not None and hasattr(pai, "addObject"):
             pai.addObject(nova)
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("recorte_molde.py:85", exc)
     try:
         if peca.ViewObject is not None:
             peca.ViewObject.Visibility = False
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("recorte_molde.py:90", exc)
     doc.removeObject(peca.Name)
     nova.Label = rotulo_original     # retoma o nome da peça, agora sem conflito
     doc.recompute()
@@ -130,8 +131,8 @@ def executar(peca1, peca2, manter_molde=True):
     except Exception:
         try:
             doc.abortTransaction()
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("recorte_molde.py:133", exc)
         raise
 
     removido = volume_antes - cortada.Volume

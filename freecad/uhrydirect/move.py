@@ -14,6 +14,7 @@ from draftguitools import gui_trackers as trackers
 from draftutils.translate import translate
 
 from .adapters.draft import ensure_draft_runtime
+from .diagnostics import registrar_falha
 
 
 
@@ -261,8 +262,8 @@ def _container_parents(obj):
         geo = obj.getParentGeoFeatureGroup()
         if geo is not None:
             parents.append(geo)
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("move.py:264", exc)
 
     for candidate in list(getattr(obj, "InList", []) or []):
         if candidate in parents:
@@ -285,8 +286,8 @@ def _needs_recursive_copy(obj):
     try:
         if obj.hasExtension("App::OriginGroupExtension"):
             return True
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("move.py:288", exc)
 
     tid = str(getattr(obj, "TypeId", ""))
     if "DocumentObjectGroup" in tid or "GeoFeatureGroup" in tid:
@@ -296,8 +297,8 @@ def _needs_recursive_copy(obj):
     try:
         if len(list(obj.Group)) > 0:
             return True
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("move.py:299", exc)
 
     return False
 
@@ -317,8 +318,8 @@ def _reparent_copy_like_source(source, copied):
             try:
                 add(copied)
                 return
-            except Exception:
-                pass
+            except Exception as exc:
+                registrar_falha("move.py:320", exc)
 
 
 def copy_complete(obj):
@@ -376,8 +377,8 @@ def move_objects_by_name(names, vector, copy=False):
         Gui.Selection.clearSelection()
         for obj in result:
             Gui.Selection.addSelection(obj)
-    except Exception:
-        pass
+    except Exception as exc:
+        registrar_falha("move.py:379", exc)
 
     mode = "COPIAR" if copy else "MOVER"
     App.Console.PrintMessage(
@@ -479,8 +480,8 @@ class DirectMoveCommand(gui_move.Move):
         try:
             if self.ui.isSubelementMode.isChecked():
                 return super().set_ghosts()
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("move.py:482", exc)
 
         for ghost in getattr(self, "ghosts", []):
             try:
@@ -488,8 +489,8 @@ class DirectMoveCommand(gui_move.Move):
             except Exception:
                 try:
                     ghost.finalize()
-                except Exception:
-                    pass
+                except Exception as exc:
+                    registrar_falha("move.py:491", exc)
 
         targets = self._logical_targets()
         places = [_parent_place_for_ghost(obj) for obj in targets]
@@ -515,8 +516,8 @@ class DirectMoveCommand(gui_move.Move):
         try:
             if self.ui.isSubelementMode.isChecked():
                 return super().move(copy)
-        except Exception:
-            pass
+        except Exception as exc:
+            registrar_falha("move.py:518", exc)
 
         targets = self._logical_targets()
         names = [obj.Name for obj in targets]
@@ -554,8 +555,8 @@ class MoveByPointsTool:
             if previous is not None:
                 try:
                     previous.finish()
-                except Exception:
-                    pass
+                except Exception as exc:
+                    registrar_falha("move.py:557", exc)
 
             command = DirectMoveCommand()
 
