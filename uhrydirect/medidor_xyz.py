@@ -18,13 +18,7 @@ import FreeCADGui as Gui
 import Part
 import math
 
-try:
-    from PySide2 import QtWidgets, QtCore
-except ImportError:
-    try:
-        from PySide6 import QtWidgets, QtCore
-    except ImportError:
-        from PySide import QtWidgets, QtCore
+from PySide import QtWidgets, QtCore
 
 
 DOCK_NAME = "MedidorXYZDock_Uhry"

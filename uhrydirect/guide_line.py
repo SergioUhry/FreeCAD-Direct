@@ -21,20 +21,7 @@ from pivy import coin
 
 
 
-try:
-
-    from PySide import QtCore, QtGui, QtWidgets
-
-except ImportError:
-
-    try:
-
-        from PySide2 import QtCore, QtGui, QtWidgets
-
-    except ImportError:
-
-        from PySide6 import QtCore, QtGui, QtWidgets
-
+from PySide import QtCore, QtGui, QtWidgets
 
 
 GROUP_NAME = "Direct_Guias_Referencia"

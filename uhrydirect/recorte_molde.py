@@ -13,13 +13,7 @@ import FreeCAD as App
 import FreeCADGui as Gui
 import Part
 
-try:
-    from PySide2 import QtWidgets
-except ImportError:
-    try:
-        from PySide6 import QtWidgets
-    except ImportError:
-        from PySide import QtGui as QtWidgets
+from PySide import QtWidgets
 
 
 # Tipos que aceitam receber Shape novo sem perder a identidade da peça.

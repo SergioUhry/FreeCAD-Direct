@@ -33,10 +33,10 @@ COMMAND_IDS = {
     "mostrar_ramo": "UhryDirect_MostrarRamo",
     "guide_snap": "UhryDirect_GuideIntersectionSnap",
     "guide_line": "UhryDirect_GuideLine",
-    "medidor_xyz": "Direct_MedidorXYZ",
-    "matriz_leve": "Direct_MatrizLeve",
-    "matriz_furacao": "Direct_MatrizFuracao",
-    "mover_arvore": "Direct_MoverArvore",
+    "medidor_xyz": "UhryDirect_MedidorXYZ",
+    "matriz_leve": "UhryDirect_MatrizLeve",
+    "matriz_furacao": "UhryDirect_MatrizFuracao",
+    "mover_arvore": "UhryDirect_MoverArvore",
 }
 
 
@@ -66,6 +66,7 @@ def _run_integrated_module(short_name):
 class CmdMovePoints:
     def GetResources(self):
         return {
+            "CmdType": "AlterDoc",
             "Pixmap": _icon("MovePoints.svg"),
             "MenuText": "Mover por Pontos",
             "ToolTip": (
@@ -84,6 +85,7 @@ class CmdMovePoints:
 class CmdTransform:
     def GetResources(self):
         return {
+            "CmdType": "AlterDoc",
             "Pixmap": _icon("Transform.svg"),
             "MenuText": "Manipulador",
             "ToolTip": (
@@ -105,6 +107,7 @@ class CmdTransform:
 class CmdCreateBodyOnFace:
     def GetResources(self):
         return {
+            "CmdType": "AlterDoc",
             "Pixmap": _icon("CreateBodyOnFace.svg"),
             "MenuText": "Extrudar Face",
             "ToolTip": (
@@ -124,6 +127,7 @@ class CmdCreateBodyOnFace:
 class CmdPositionPiece:
     def GetResources(self):
         return {
+            "CmdType": "AlterDoc",
             "Pixmap": _icon("PositionPiece.svg"),
             "MenuText": "Posicionar Peça",
             "ToolTip": (
@@ -143,6 +147,7 @@ class CmdPositionPiece:
 class CmdDrawOnFace:
     def GetResources(self):
         return {
+            "CmdType": "AlterDoc",
             "Pixmap": _icon("DrawOnFace.svg"),
             "MenuText": "Desenhar na Face",
             "ToolTip": (
@@ -161,6 +166,7 @@ class CmdDrawOnFace:
 class CmdConvertToBody:
     def GetResources(self):
         return {
+            "CmdType": "AlterDoc",
             "Pixmap": _icon("ConvertToBody.svg"),
             "MenuText": "Converter para Body",
             "ToolTip": (
@@ -209,6 +215,7 @@ class CmdGuideIntersectionSnap:
 class CmdRecorteMolde:
     def GetResources(self):
         return {
+            "CmdType": "AlterDoc",
             "Pixmap": _icon("RecorteMolde.svg"),
             "MenuText": "Recorte com Molde",
             "ToolTip": (
@@ -229,6 +236,7 @@ class CmdRecorteMolde:
 class CmdPieceFromGuides:
     def GetResources(self):
         return {
+            "CmdType": "AlterDoc",
             "Pixmap": _icon("PieceFromGuides.svg"),
             "MenuText": "Peça pelas Guias",
             "ToolTip": (
@@ -287,6 +295,7 @@ class CmdMostrarRamo:
 class CmdGuideLine:
     def GetResources(self):
         return {
+            "CmdType": "AlterDoc",
             "Pixmap": _icon("GuideLine.svg"),
             "MenuText": "Linha Guia",
             "ToolTip": (
@@ -324,6 +333,7 @@ class CmdMedidorXYZ:
 class CmdMatrizLeve:
     def GetResources(self):
         return {
+            "CmdType": "AlterDoc",
             "Pixmap": _icon("MatrixLight.svg"),
             "MenuText": "Matriz Leve",
             "ToolTip": "Cria e edita matrizes leves, inclusive matriz sobre matriz e par oposto.",
@@ -339,6 +349,7 @@ class CmdMatrizLeve:
 class CmdMatrizFuracao:
     def GetResources(self):
         return {
+            "CmdType": "AlterDoc",
             "Pixmap": _icon("MatrixHole.svg"),
             "MenuText": "Matriz de Furação",
             "ToolTip": "Abre a Matriz de Furação Leve X/Y integrada, mantendo a lógica atual.",
@@ -354,6 +365,7 @@ class CmdMatrizFuracao:
 class CmdMoverArvore:
     def GetResources(self):
         return {
+            "CmdType": "AlterDoc",
             "Pixmap": _icon("MoveTree.svg"),
             "MenuText": "Mover na Árvore",
             "ToolTip": (

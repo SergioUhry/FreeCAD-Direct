@@ -5,13 +5,7 @@ import FreeCADGui as Gui
 import Part
 import Sketcher
 
-try:
-    from PySide2 import QtCore
-except ImportError:
-    try:
-        from PySide6 import QtCore
-    except ImportError:
-        from PySide import QtCore
+from PySide import QtCore
 
 
 TOL = 1.0e-7

@@ -2,6 +2,26 @@
 
 As alterações são apresentadas por versão, da mais recente para a mais antiga.
 
+## 0.12.0 — 28/12/2026
+
+### Revisão do catálogo — onda 1
+
+- **Manifesto**: URL do README em `raw.githubusercontent.com`; `<freecadmin>1.1.0</freecadmin>`;
+  dependências internas Draft, Sketcher e PartDesign; removida a dependência `python3`;
+  versão sincronizada com o pacote (0.9.0 → 0.12.0).
+- **Prefixos de comando**: os quatro comandos `Direct_*` passaram a usar o prefixo único
+  `UhryDirect_*`.
+- **`CmdType`**: comandos que modificam o documento declaram `AlterDoc`.
+- **Qt**: imports normalizados para `from PySide import ...` (sem PySide2/PySide6).
+- **InitGui**: ícone calculado da pasta do addon; removidos `Activated`/`Deactivated` vazios;
+  falha de `updateCommands` deixa de ser silenciosa.
+- **InitGui**: faltava `import FreeCAD as App` no tratamento de erro do painel de parâmetros,
+  o que gerava `NameError` se a instalação falhasse.
+- **Módulos mortos removidos**: `session.py`, `inference.py`, `frames.py`, `snap.py`,
+  `selection.py`.
+- **Qualidade**: `pyproject.toml` com configuração do ruff e do bandit; CI no GitHub Actions
+  rodando ruff (erros críticos) e bandit (médio/alto).
+
 ## 0.11.0 — 13/12/2026
 
 ### Melhorias

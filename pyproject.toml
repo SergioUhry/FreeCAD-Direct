@@ -1,0 +1,25 @@
+[project]
+name = "Direct"
+version = "0.12.0"
+description = "Modelagem direta, guias, posicionamento, medição e matrizes para FreeCAD"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "LGPL-2.1-or-later" }
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+extend-exclude = ["docs", "Resources", ".git"]
+
+[tool.ruff.lint]
+# Onda 1: apenas regras que apontam erro real (sintaxe e nomes).
+# E/F/B completos ficam para a onda 3, junto com a limpeza dos except mudos.
+select = ["E9", "F63", "F7", "F82"]
+
+[tool.ruff.lint.per-file-ignores]
+# Workbench e App são injetados pelo carregador do FreeCAD no InitGui/Init.
+"InitGui.py" = ["F821"]
+"Init.py" = ["F821"]
+
+[tool.bandit]
+exclude_dirs = ["tests", "docs", "Resources"]

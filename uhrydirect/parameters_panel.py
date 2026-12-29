@@ -3,10 +3,7 @@
 import json, re, unicodedata, traceback, os
 import FreeCAD as App
 import FreeCADGui as Gui
-try:
-    from PySide2 import QtWidgets, QtCore, QtGui
-except ImportError:
-    from PySide6 import QtWidgets, QtCore, QtGui
+from PySide import QtWidgets, QtCore, QtGui
 
 TYPES={'Comprimento (mm)':'App::PropertyLength','Ângulo (graus)':'App::PropertyAngle','Número':'App::PropertyFloat'}
 _PANEL=None; _DOCK=None; _OBS=None; _FILTER=None; _TIMER=None; _ACTION=None

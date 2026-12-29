@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 import os
+import FreeCAD as App
 import FreeCADGui
 import uhrydirect
 
@@ -8,7 +9,11 @@ import uhrydirect
 class DirectWorkbench(Workbench):
     MenuText = "Direct"
     ToolTip = "Modelagem direta, linhas guia, posicionamento e medição"
-    Icon = ""
+    try:
+        Icon = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                            "Resources", "icons", "Direct.svg")
+    except Exception:
+        Icon = ""
 
     def Initialize(self):
         from uhrydirect.commands import register_commands, COMMAND_IDS
@@ -49,18 +54,13 @@ class DirectWorkbench(Workbench):
 
         try:
             FreeCADGui.updateCommands()
-        except Exception:
-            pass
+        except Exception as exc:
+            import FreeCAD as _App
+            _App.Console.PrintWarning("Direct: falha ao atualizar comandos: %s\n" % exc)
 
         # Ações checkable podem conservar estado visual entre sessões.
         # O Snap Direct deve aparecer sempre desligado ao carregar a bancada.
         schedule_force_ui_unchecked()
-
-    def Activated(self):
-        pass
-
-    def Deactivated(self):
-        pass
 
     def ContextMenu(self, recipient):
         from uhrydirect.commands import COMMAND_IDS
@@ -94,15 +94,6 @@ class DirectWorkbench(Workbench):
         return "Gui::PythonWorkbench"
 
 
-try:
-    _pkg_file = getattr(uhrydirect, "__file__", "") or ""
-    _direct_dir = os.path.dirname(os.path.dirname(os.path.abspath(_pkg_file)))
-    DirectWorkbench.Icon = os.path.join(
-        _direct_dir, "Resources", "icons", "Direct.svg"
-    )
-except Exception:
-    DirectWorkbench.Icon = ""
-
 FreeCADGui.addWorkbench(DirectWorkbench())
 
 
@@ -112,4 +103,6 @@ try:
     _direct_parameters_panel.install()
 except Exception:
     import traceback
-    App.Console.PrintError(traceback.format_exc())
+    App.Console.PrintError(
+        "Direct: falha ao instalar o painel de parâmetros:\n"
+        + traceback.format_exc())

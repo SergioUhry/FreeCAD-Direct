@@ -26,10 +26,7 @@ import Sketcher
 try:
     from PySide import QtWidgets
 except ImportError:
-    try:
-        from PySide2 import QtWidgets
-    except ImportError:
-        from PySide6 import QtWidgets
+    from PySide import QtWidgets
 
 
 VERSION = "0.2.1"

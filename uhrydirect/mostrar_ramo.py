@@ -282,13 +282,7 @@ def _status(mensagem, timeout=7500):
 
 
 def _qt():
-    try:
-        from PySide6 import QtCore, QtWidgets
-    except ImportError:
-        try:
-            from PySide2 import QtCore, QtWidgets
-        except ImportError:
-            from PySide import QtCore, QtGui as QtWidgets
+    from PySide import QtCore, QtWidgets
     return QtCore, QtWidgets
 
 

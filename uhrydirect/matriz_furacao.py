@@ -5,10 +5,7 @@ import Part
 try:
     from PySide import QtCore, QtWidgets
 except ImportError:
-    try:
-        from PySide6 import QtCore, QtWidgets
-    except ImportError:
-        from PySide2 import QtCore, QtWidgets
+    from PySide import QtCore, QtWidgets
 
 
 # MATRIZ DE FURACAO LEVE X/Y
