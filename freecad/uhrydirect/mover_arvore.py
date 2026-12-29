@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: LGPL-2.1-or-later
 """Reorganiza objetos na árvore do FreeCAD preservando o Placement global.
 
 Com um objeto selecionado, move-o para a raiz. Com duas ou mais seleções,

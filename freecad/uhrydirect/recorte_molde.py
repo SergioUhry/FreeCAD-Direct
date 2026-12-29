@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: LGPL-2.1-or-later
 """Recorte com Molde (Direct).
 
 Subtrai da **peça 1** o espaço ocupado pela **peça 2**, sem consumir o molde e

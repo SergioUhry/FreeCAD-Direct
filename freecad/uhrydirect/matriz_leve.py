@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: LGPL-2.1-or-later
 """Matriz Leve Uhry 1.13b — FreeCAD 1.1+
 
 Matriz ortogonal leve baseada em Draft Link Array e modo especial

@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: LGPL-2.1-or-later
 """Mover por Pontos com resolução estrutural para Part, Body, Link e objetos simples.
 
 Features internas de PartDesign::Body são tratadas pelo Body pai. O modo de

@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: LGPL-2.1-or-later
 """Direct - Isolar Peca v0.1
 
 Clique 1: isola o Body/Part/objeto da face selecionada.

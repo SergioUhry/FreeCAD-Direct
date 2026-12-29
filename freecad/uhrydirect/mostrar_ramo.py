@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: LGPL-2.1-or-later
 """Direct | Mostrar ramo — seleção após clicar na ferramenta.
 
 Ferramenta de exibição: não altera geometrias, Tip, posicionamento nem vínculos.

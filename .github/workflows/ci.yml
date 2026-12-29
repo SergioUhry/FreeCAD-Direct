@@ -19,3 +19,13 @@ jobs:
         run: ruff check .
       - name: Bandit (médio e alto)
         run: bandit -q -ll -r uhrydirect
+
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Testes unitários (API FreeCAD/Qt simulada)
+        run: python -m unittest discover -s tests -v

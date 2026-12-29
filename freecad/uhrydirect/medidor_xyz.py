@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: LGPL-2.1-or-later
 """Medidor XYZ Pro + Cotas de Conferência (Dockable)
 
 Mede a menor distância 3D entre dois elementos selecionados e mostra

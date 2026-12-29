@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: LGPL-2.1-or-later
 import FreeCAD as App
 import FreeCADGui as Gui
 from .adapters.freecad_113 import NativeTransform113Adapter

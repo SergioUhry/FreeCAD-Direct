@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: LGPL-2.1-or-later
 """Painel de Parâmetros para a bancada Direct — teste 0.1.2."""
 import json, re, unicodedata, traceback, os
 import FreeCAD as App

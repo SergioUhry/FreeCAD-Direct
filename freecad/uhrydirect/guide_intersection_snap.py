@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: LGPL-2.1-or-later
 """Snap para cruzamentos reais entre Linhas Guia.
 
 Considera apenas interseções coplanares em 3D e preserva a seleção usada

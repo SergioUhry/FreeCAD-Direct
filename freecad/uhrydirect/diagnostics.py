@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: LGPL-2.1-or-later
 """Registro de falhas que antes eram silenciosas.
 
 `except Exception: pass` escondia erros de geometria e de transação: a operação

@@ -2,6 +2,18 @@
 
 As alterações são apresentadas por versão, da mais recente para a mais antiga.
 
+## 0.14.0 — 28/12/2026
+
+### Revisão do catálogo — M8 (início) e empacotamento
+
+- **Tradução**: módulo `i18n.py` com `tr()` usando `FreeCAD.Qt.translate`; `MenuText` e
+  `ToolTip` dos comandos e o nome/dica da bancada passam pelo tradutor. Textos de diálogos
+  ainda são literais (próxima etapa).
+- **Licenças separadas**: `LICENSE-Code` e `LICENSE-Assets` (mesma licença
+  LGPL-2.1-or-later), com o manifesto apontando para cada arquivo.
+- **SPDX**: cabeçalho `SPDX-License-Identifier: LGPL-2.1-or-later` em todos os `.py`.
+- **CI**: job de testes unitários (API FreeCAD/Qt simulada).
+
 ## 0.13.1 — 28/12/2026
 
 ### Revisão do catálogo — M7: exceções absorvidas deixam rastro

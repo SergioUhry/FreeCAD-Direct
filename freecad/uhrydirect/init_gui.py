@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: LGPL-2.1-or-later
 
 import os
 import FreeCAD as App
 import FreeCADGui
 
 from . import __version__ as _verDirect
+from .i18n import tr
 from .diagnostics import registrar_falha
 
 
@@ -16,8 +18,8 @@ except Exception:
 
 
 class DirectWorkbench(Workbench):
-    MenuText = "Direct"
-    ToolTip = "Modelagem direta, linhas guia, posicionamento e medição"
+    MenuText = None
+    ToolTip = None
     try:
         Icon = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                             "Resources", "icons", "Direct.svg")
@@ -114,6 +116,9 @@ class DirectWorkbench(Workbench):
         return "Gui::PythonWorkbench"
 
 
-FreeCADGui.addWorkbench(DirectWorkbench())
+FreeCADDirectWorkbench.MenuText = tr("Direct")
+DirectWorkbench.ToolTip = tr("Modelagem direta, linhas guia, posicionamento e medição")
+
+Gui.addWorkbench(DirectWorkbench())
 
 

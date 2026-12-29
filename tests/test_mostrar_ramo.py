@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
 """Testes automatizados com API FreeCAD/Qt simulada; não substituem teste GUI."""
 
 import importlib.util

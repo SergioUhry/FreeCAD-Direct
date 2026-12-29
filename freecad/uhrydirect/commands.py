@@ -1,10 +1,13 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: LGPL-2.1-or-later
 
 import os
 import sys
 import importlib
 import FreeCAD as App
 import FreeCADGui as Gui
+
+from .i18n import tr
 
 from .move import MoveByPointsTool
 from .transform import NativeTransformAdapter
@@ -74,7 +77,7 @@ class CmdMovePoints:
         return {
             "CmdType": "AlterDoc",
             "Pixmap": _icon("MovePoints.svg"),
-            "MenuText": "Mover por Pontos",
+            "MenuText": tr("Mover por Pontos"),
             "ToolTip": (
                 "Move por ponto-base e ponto-destino usando a infraestrutura "
                 "do Draft."
@@ -93,7 +96,7 @@ class CmdTransform:
         return {
             "CmdType": "AlterDoc",
             "Pixmap": _icon("Transform.svg"),
-            "MenuText": "Manipulador",
+            "MenuText": tr("Manipulador"),
             "ToolTip": (
                 "Abre o Transform Manipulator nativo do FreeCAD "
                 "(U/V/W, Local/Global, translação e rotação)."
@@ -115,7 +118,7 @@ class CmdCreateBodyOnFace:
         return {
             "CmdType": "AlterDoc",
             "Pixmap": _icon("CreateBodyOnFace.svg"),
-            "MenuText": "Extrudar Face",
+            "MenuText": tr("Extrudar Face"),
             "ToolTip": (
                 "Extruda diretamente uma face plana. Reutiliza o Body existente; "
                 "se o objeto estiver fora de Body, converte-o para Body e remove o original. "
@@ -135,7 +138,7 @@ class CmdPositionPiece:
         return {
             "CmdType": "AlterDoc",
             "Pixmap": _icon("PositionPiece.svg"),
-            "MenuText": "Posicionar Peça",
+            "MenuText": tr("Posicionar Peça"),
             "ToolTip": (
                 "Posiciona peça por Face→Face ou por Ponto→Ponto. "
                 "Selecione primeiro a referência da peça móvel e depois "
@@ -155,7 +158,7 @@ class CmdDrawOnFace:
         return {
             "CmdType": "AlterDoc",
             "Pixmap": _icon("DrawOnFace.svg"),
-            "MenuText": "Desenhar na Face",
+            "MenuText": tr("Desenhar na Face"),
             "ToolTip": (
                 "Cria um novo Body independente com Sketch na face selecionada, "
                 "oculta temporariamente objetos à frente do plano e abre Pad ao fechar o Sketch."
@@ -174,7 +177,7 @@ class CmdConvertToBody:
         return {
             "CmdType": "AlterDoc",
             "Pixmap": _icon("ConvertToBody.svg"),
-            "MenuText": "Converter para Body",
+            "MenuText": tr("Converter para Body"),
             "ToolTip": (
                 "Converte um sólido comum/importado em PartDesign Body com "
                 "Base_Direct interna. Se Sketches também estiverem selecionados, "
@@ -193,7 +196,7 @@ class CmdGuideIntersectionSnap:
     def GetResources(self):
         return {
             "Pixmap": _icon("GuideIntersectionSnap.svg"),
-            "MenuText": "Snap Cruzamento de Guias",
+            "MenuText": tr("Snap Cruzamento de Guias"),
             "ToolTip": (
                 "Liga/desliga um snap exclusivo para cruzamentos reais entre "
                 "Linhas Guia. Enquanto ativo, bloqueia temporariamente todos "
@@ -223,8 +226,8 @@ class CmdParameters:
         from . import parameters_panel
         return {
             "Pixmap": parameters_panel.icon_path(),
-            "MenuText": "Parâmetros",
-            "ToolTip": "Parâmetros e vínculos paramétricos Direct",
+            "MenuText": tr("Parâmetros"),
+            "ToolTip": tr("Parâmetros e vínculos paramétricos Direct"),
         }
 
     def IsActive(self):
@@ -240,7 +243,7 @@ class CmdRecorteMolde:
         return {
             "CmdType": "AlterDoc",
             "Pixmap": _icon("RecorteMolde.svg"),
-            "MenuText": "Recorte com Molde",
+            "MenuText": tr("Recorte com Molde"),
             "ToolTip": (
                 "Subtrai da peça 1 o espaço ocupado pela peça 2. A peça 1 continua "
                 "sendo a mesma peça, só modificada; a peça 2 (molde) fica intacta. "
@@ -261,7 +264,7 @@ class CmdPieceFromGuides:
         return {
             "CmdType": "AlterDoc",
             "Pixmap": _icon("PieceFromGuides.svg"),
-            "MenuText": "Peça pelas Guias",
+            "MenuText": tr("Peça pelas Guias"),
             "ToolTip": (
                 "Cria Body + Sketch a partir de exatamente 4 Linhas Guia "
                 "(dois pares paralelos) e abre o Pad nativo."
@@ -279,7 +282,7 @@ class CmdIsolarPeca:
     def GetResources(self):
         return {
             "Pixmap": _icon("IsolarPeca.svg"),
-            "MenuText": "Isolar / Restaurar Peça",
+            "MenuText": tr("Isolar / Restaurar Peça"),
             "ToolTip": (
                 "Selecione uma face, Body ou Part e clique para isolar. "
                 "Clique outra vez, mesmo sem seleção, para restaurar "
@@ -299,7 +302,7 @@ class CmdMostrarRamo:
     def GetResources(self):
         return {
             "Pixmap": _icon("MostrarRamo.svg"),
-            "MenuText": "Mostrar ramo (Part / Body / Array)",
+            "MenuText": tr("Mostrar ramo (Part / Body / Array)"),
             "ToolTip": (
                 "Clique e depois escolha na arvore um Part, Body ou Array. "
                 "Abre a cadeia de pais e os solidos finais, sem referencias. "
@@ -320,7 +323,7 @@ class CmdGuideLine:
         return {
             "CmdType": "AlterDoc",
             "Pixmap": _icon("GuideLine.svg"),
-            "MenuText": "Linha Guia",
+            "MenuText": tr("Linha Guia"),
             "ToolTip": (
                 "Linha Guia direta: selecione uma aresta reta ou uma Linha Guia. "
                 "A medida acompanha o cursor; X/Y/Z trava o eixo e Enter confirma."
@@ -339,7 +342,7 @@ class CmdMedidorXYZ:
     def GetResources(self):
         return {
             "Pixmap": _icon("MeasureXYZ.svg"),
-            "MenuText": "Medidor XYZ Pro",
+            "MenuText": tr("Medidor XYZ Pro"),
             "ToolTip": (
                 "Mede a menor distância 3D e as componentes X/Y/Z. "
                 "Também permite criar cotas de conferência no 3D."
@@ -358,8 +361,8 @@ class CmdMatrizLeve:
         return {
             "CmdType": "AlterDoc",
             "Pixmap": _icon("MatrixLight.svg"),
-            "MenuText": "Matriz Leve",
-            "ToolTip": "Cria e edita matrizes leves, inclusive matriz sobre matriz e par oposto.",
+            "MenuText": tr("Matriz Leve"),
+            "ToolTip": tr("Cria e edita matrizes leves, inclusive matriz sobre matriz e par oposto."),
         }
 
     def IsActive(self):
@@ -374,8 +377,8 @@ class CmdMatrizFuracao:
         return {
             "CmdType": "AlterDoc",
             "Pixmap": _icon("MatrixHole.svg"),
-            "MenuText": "Matriz de Furação",
-            "ToolTip": "Abre a Matriz de Furação Leve X/Y integrada, mantendo a lógica atual.",
+            "MenuText": tr("Matriz de Furação"),
+            "ToolTip": tr("Abre a Matriz de Furação Leve X/Y integrada, mantendo a lógica atual."),
         }
 
     def IsActive(self):
@@ -390,7 +393,7 @@ class CmdMoverArvore:
         return {
             "CmdType": "AlterDoc",
             "Pixmap": _icon("MoveTree.svg"),
-            "MenuText": "Mover na Árvore",
+            "MenuText": tr("Mover na Árvore"),
             "ToolTip": (
                 "Move um ou vários objetos entre contêineres da árvore, "
                 "preservando a posição/orientação global."

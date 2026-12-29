@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: LGPL-2.1-or-later
 """Base associativa: conserva o objeto fonte, suas expressões e seu histórico."""
 import FreeCAD as App
 

@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: LGPL-2.1-or-later
 """Compatibilidade: o pacote agora vive em ``freecad.uhrydirect``.
 
 Arquivos .FCStd salvos antes da v0.13.0 guardam o caminho do Proxy como
