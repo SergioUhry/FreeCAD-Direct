@@ -384,7 +384,7 @@ def open_native_pad(body, sketch):
             "O Body e o Sketch foram criados, mas não consegui abrir o Pad automaticamente.\n"
             "Selecione o Sketch e clique em Pad no Part Design.\n\n"
             f"Detalhe: {e}"
-        )
+        ) from e
 
 
 def _execute():

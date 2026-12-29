@@ -41,7 +41,7 @@ def placement_global(obj):
             "Não foi possível obter o Placement global de '{}': {}".format(
                 obj.Label, e
             )
-        )
+        ) from e
 
 
 def placement_local(obj):
@@ -55,7 +55,7 @@ def placement_local(obj):
             "Não foi possível obter o Placement local de '{}': {}".format(
                 obj.Label, e
             )
-        )
+        ) from e
 
 
 def restaurar_global(objeto, global_antes):
@@ -96,7 +96,7 @@ def diferenca_rotacao(a, b):
     q1 = [v / n1 for v in q1]
     q2 = [v / n2 for v in q2]
 
-    dot = abs(sum(a_ * b_ for a_, b_ in zip(q1, q2)))
+    dot = abs(sum(a_ * b_ for a_, b_ in zip(q1, q2, strict=False)))
     dot = max(-1.0, min(1.0, dot))
 
     return math.degrees(2.0 * math.acos(dot))

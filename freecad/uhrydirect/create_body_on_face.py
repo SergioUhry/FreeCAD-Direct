@@ -295,7 +295,7 @@ def _add_edge_as_profile(sketch, edge, sketch_global):
 
     local_pts = [_local_point(p, sketch_global) for p in pts]
     total = 0
-    for a, b in zip(local_pts, local_pts[1:]):
+    for a, b in zip(local_pts, local_pts[1:], strict=False):
         total += _add_segment(sketch, a, b)
     return total
 
@@ -317,7 +317,6 @@ def copiar_perfil_face(sketch, face_global, sketch_global):
 def converter_para_body(doc, origem):
     """Converte um objeto solto para Body, preservando posição e aparência."""
     origem_label = getattr(origem, 'Label', origem.Name)
-    origem_name = origem.Name
     origem_global = placement_global(origem)
     part_pai = encontrar_part_pai(origem)
 

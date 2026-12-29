@@ -51,7 +51,8 @@ def _circle_center_vertex(edge):
         c = edge.centerOfCurvatureAt(u)
         return Part.Vertex(App.Vector(float(c.x), float(c.y), float(c.z)))
     except Exception:
-        raise ValueError("Não foi possível determinar o centro da aresta circular.")
+        raise ValueError(
+            "Não foi possível determinar o centro da aresta circular.") from None
 
 
 def _shape_from_selection(sel_obj, sub_name=None):
@@ -217,7 +218,8 @@ def _create_draft_dimension(doc, group, start, end, dimline, label, scale):
     try:
         import Draft
     except Exception as exc:
-        raise ValueError("Não foi possível carregar a bancada Draft: {}".format(exc))
+        raise ValueError(
+            "Não foi possível carregar a bancada Draft: {}".format(exc)) from exc
 
     dim = Draft.make_dimension(App.Vector(start), App.Vector(end), App.Vector(dimline))
     if dim is None:

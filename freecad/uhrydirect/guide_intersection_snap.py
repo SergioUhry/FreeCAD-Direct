@@ -238,6 +238,30 @@ def valid_origin_selection():
     return len(sels[0].SubElementNames) == 1
 
 
+class _ObsDocumento:
+    """Encerra o Snap Direct quando o documento dele é fechado."""
+
+    def __init__(self, controller):
+        self.controller = controller
+
+    def slotClosedDocument(self, document):
+        controlador = self.controller
+        if getattr(controlador, "doc", None) is document:
+            try:
+                controlador.stop()
+            except Exception:
+                pass
+
+    def slotDeletedDocument(self, document):
+        self.slotClosedDocument(document)
+
+    def slotActivatedDocument(self, document):
+        pass
+
+    def slotChangedDocument(self, *args):
+        pass
+
+
 class SnapGuideIntersections(QtCore.QObject):
     def __init__(self):
         super().__init__()
@@ -405,7 +429,7 @@ class SnapGuideIntersections(QtCore.QObject):
                     try:
                         del active[:]
                     except Exception:
-                        setattr(snapper, "active_snaps", [])
+                        snapper.active_snaps = []
         except Exception as exc:
             registrar_falha("guide_intersection_snap.py:407", exc)
 
@@ -657,7 +681,7 @@ class SnapGuideIntersections(QtCore.QObject):
                     try:
                         active.extend(saved)
                     except Exception:
-                        setattr(snapper, "active_snaps", saved)
+                        snapper.active_snaps = saved
             except Exception as exc:
                 registrar_falha("guide_intersection_snap.py:659", exc)
 
@@ -770,7 +794,7 @@ class SnapGuideIntersections(QtCore.QObject):
             registrar_falha("guide_intersection_snap.py:767", exc)
 
         App.Console.PrintMessage(
-            f"[Snap Cruzamento Guias] DESATIVADO.\n"
+            "[Snap Cruzamento Guias] DESATIVADO.\n"
         )
 
         self.view = None

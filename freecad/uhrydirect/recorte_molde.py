@@ -12,7 +12,6 @@ contêiner com três itens — o projeto continua com as duas peças.
 
 import FreeCAD as App
 import FreeCADGui as Gui
-import Part
 
 from PySide import QtWidgets
 from .diagnostics import registrar_falha

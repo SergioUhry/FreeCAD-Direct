@@ -10,7 +10,6 @@ cruzamentos de guias. O preview não altera a geometria do documento.
 
 
 
-import traceback
 import math
 
 import FreeCAD as App
@@ -38,11 +37,14 @@ DIRECT_GUIDE_FLAG = "DirectGuiaReferencia"
 
 def get_axis(axis_name):
 
-    if axis_name == "X": return App.Vector(1, 0, 0)
+    if axis_name == "X":
+        return App.Vector(1, 0, 0)
 
-    if axis_name == "Y": return App.Vector(0, 1, 0)
+    if axis_name == "Y":
+        return App.Vector(0, 1, 0)
 
-    if axis_name == "Z": return App.Vector(0, 0, 1)
+    if axis_name == "Z":
+        return App.Vector(0, 0, 1)
 
     return App.Vector(1, 0, 0)
 
@@ -241,12 +243,12 @@ def transformed_subelement(obj, subname):
             needSubElement=True,
             transform=True,
         )
-    except Exception:
+    except Exception as exc:
         # Durante a criação da guia, o SubObject da seleção é a fonte mais fiel:
         # ele representa exatamente a ocorrência que o usuário clicou no 3D.
         for sel in selection_ex_full_path():
             if sel.Object == obj:
-                for name, sub in zip(sel.SubElementNames, sel.SubObjects):
+                for name, sub in zip(sel.SubElementNames, sel.SubObjects, strict=False):
                     if name == subname:
                         try:
                             return sub.copy()
@@ -254,7 +256,7 @@ def transformed_subelement(obj, subname):
                             return sub
         raise ValueError(
             f"Falha ao resolver coordenadas globais de {obj.Label}.{subname}."
-        )
+        ) from exc
 
 
 def is_guide_object(obj):
@@ -437,9 +439,11 @@ def add_common_properties(obj, mode, length):
 
     obj.UhryComprimento = min(max(float(length), 1.0), 1000000.0)
 
-    try: obj.setEditorMode(GUIDE_FLAG, 1)
+    try:
+        obj.setEditorMode(GUIDE_FLAG, 1)
 
-    except: pass
+    except Exception:
+        pass
 
 
 
@@ -500,7 +504,8 @@ def read_guide_ref(obj, propname):
 
 def read_linksub(value):
 
-    if not value: return None, None
+    if not value:
+        return None, None
 
     try:
 
@@ -508,7 +513,8 @@ def read_linksub(value):
 
         subs = value[1]
 
-    except: return None, None
+    except Exception:
+        return None, None
 
     subname = subs if isinstance(subs, str) else (subs[0] if subs else None)
 
@@ -520,7 +526,8 @@ def create_parallel_guide(doc, axis, offset, length):
 
     items = selected_items()
 
-    if not items: raise ValueError("Nenhuma aresta selecionada.")
+    if not items:
+        raise ValueError("Nenhuma aresta selecionada.")
 
     src, subname, shape = items[0]
 
@@ -640,7 +647,8 @@ def update_guide(obj):
 
     src1, sub1 = read_guide_ref(obj, "UhryReferencia1")
 
-    if not src1 or not sub1: raise ValueError("Referência 1 perdida.")
+    if not src1 or not sub1:
+        raise ValueError("Referência 1 perdida.")
 
 
 
@@ -668,15 +676,18 @@ def update_guide(obj):
 
         src2, sub2 = read_guide_ref(obj, "UhryReferencia2")
 
-        if not src2 or not sub2: raise ValueError("Referência 2 perdida.")
+        if not src2 or not sub2:
+            raise ValueError("Referência 2 perdida.")
 
         _, _, a_mid, a_dir = straight_edge_data(src1, sub1)
 
         _, _, b_mid, b_dir = straight_edge_data(src2, sub2)
 
-        if abs(a_dir.dot(b_dir)) < 0.999: raise ValueError("Não são mais paralelas.")
+        if abs(a_dir.dot(b_dir)) < 0.999:
+            raise ValueError("Não são mais paralelas.")
 
-        if a_dir.dot(b_dir) < 0: b_dir = b_dir * -1.0
+        if a_dir.dot(b_dir) < 0:
+            b_dir = b_dir * -1.0
 
         center = (a_mid + b_mid) * 0.5
 
@@ -718,11 +729,13 @@ def toggle_all_guides(doc):
 
     guides = all_guides(doc)
 
-    if not guides: return 0, False
+    if not guides:
+        return 0, False
 
     state = not any(g.ViewObject.Visibility for g in guides)
 
-    for obj in guides: obj.ViewObject.Visibility = state
+    for obj in guides:
+        obj.ViewObject.Visibility = state
 
     return len(guides), state
 
@@ -740,18 +753,19 @@ def delete_all_guides(doc):
 
         for name in names:
 
-            if doc.getObject(name): doc.removeObject(name)
+            if doc.getObject(name):
+                doc.removeObject(name)
 
         group = doc.getObject(GROUP_NAME)
 
-        if group and not group.Group: doc.removeObject(group.Name)
+        if group and not group.Group:
+            doc.removeObject(group.Name)
 
         doc.recompute()
 
         doc.commitTransaction()
 
-    except:
-
+    except Exception:
         doc.abortTransaction()
 
         raise

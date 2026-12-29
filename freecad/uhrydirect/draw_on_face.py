@@ -465,7 +465,7 @@ def adicionar_referencias_construcao(sketch, face_global, sketch_global_placemen
             for pt in pts
         ]
 
-        for a, b in zip(local_pts, local_pts[1:]):
+        for a, b in zip(local_pts, local_pts[1:], strict=False):
             total += _add_construction_segment(sketch, a, b, segmentos)
 
     restricoes = _restringir_referencias(sketch, segmentos)

@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 
 import os
-import sys
 import importlib
 import FreeCAD as App
 import FreeCADGui as Gui

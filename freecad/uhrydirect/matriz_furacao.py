@@ -6,9 +6,9 @@ from .diagnostics import registrar_falha
 from .i18n import tr
 
 try:
-    from PySide import QtCore, QtWidgets
+    from PySide import QtWidgets
 except ImportError:
-    from PySide import QtCore, QtWidgets
+    from PySide import QtWidgets
 
 
 # MATRIZ DE FURACAO LEVE X/Y

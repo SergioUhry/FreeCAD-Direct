@@ -269,7 +269,6 @@ def run():
     # CASO B — SÓLIDO SOLTO/IMPORTADO
     # --------------------------------------------------------
     origem_label = getattr(origem, "Label", origem.Name)
-    origem_name = origem.Name
     origem_global = placement_global(origem)
     part_pai = encontrar_part_pai(origem)
 
@@ -300,7 +299,7 @@ def run():
         else:
             body.Placement = origem_global
 
-        base = create_base(body, origem, copiar_aparencia)
+        create_base(body, origem, copiar_aparencia)
 
         for sketch in sketches:
             mover_sketch_para_body(

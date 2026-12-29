@@ -222,8 +222,8 @@ def _placement_local(obj):
 def _parent_reference(obj):
     """global = parent_reference * local"""
     g = _placement_global(obj)
-    l = _placement_local(obj)
-    return g * l.inverse()
+    local = _placement_local(obj)
+    return g * local.inverse()
 
 
 def _parent_place_for_ghost(obj):
@@ -387,7 +387,7 @@ def move_objects_by_name(names, vector, copy=False):
         "DIRECT - {}\n"
         "====================================\n".format(mode)
     )
-    for source, target in zip(targets, result):
+    for source, target in zip(targets, result, strict=False):
         App.Console.PrintMessage(
             "- origem: {} [{}]\n  alvo:   {} [{}]\n".format(
                 source.Label,

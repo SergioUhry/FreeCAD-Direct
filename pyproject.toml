@@ -1,6 +1,6 @@
 [project]
 name = "Direct"
-version = "0.15.0"
+version = "0.16.0"
 description = "Modelagem direta, guias, posicionamento, medição e matrizes para FreeCAD"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -12,9 +12,10 @@ target-version = "py310"
 extend-exclude = ["docs", "Resources", ".git"]
 
 [tool.ruff.lint]
-# Onda 1: apenas regras que apontam erro real (sintaxe e nomes).
-# E/F/B completos ficam para a onda 3, junto com a limpeza dos except mudos.
-select = ["E9", "F63", "F7", "F82"]
+# Conjunto completo usado na revisão (E, F, B). Linhas longas (E501) ficam
+# de fora: são textos/logs e não indicam defeito.
+select = ["E", "F", "B"]
+ignore = ["E501"]
 
 [tool.ruff.lint.per-file-ignores]
 # Workbench e App são injetados pelo carregador do FreeCAD no InitGui/Init.

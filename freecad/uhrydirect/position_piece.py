@@ -434,7 +434,7 @@ def posicionar_face_face(sel_origem, sel_destino):
 
     x_destino = None
 
-    for comprimento, direcao in dirs_destino:
+    for _comprimento, direcao in dirs_destino:
 
         valor = abs(x_estimado.dot(direcao))
 
@@ -755,13 +755,13 @@ def dados_centro_guia(sel):
 
             p2 = App.Vector(edge.valueAt(lp))
 
-        except Exception:
+        except Exception as exc:
 
             raise Exception(
 
                 f"{obj.Label}: nao consegui determinar centro/direcao da Linha Guia."
 
-            )
+            ) from exc
 
     direcao = p2 - p1
 
@@ -787,7 +787,8 @@ def direcao_da_vista():
 
     except Exception as exc:
 
-        raise Exception(f"Nao consegui obter a direcao da vista atual: {exc}")
+        raise Exception(
+            f"Nao consegui obter a direcao da vista atual: {exc}") from exc
 
     if direcao.Length < 0.000001:
 

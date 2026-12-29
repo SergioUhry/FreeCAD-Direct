@@ -26,9 +26,9 @@ from .diagnostics import registrar_falha
 from .i18n import tr
 
 try:
-    from PySide import QtCore, QtWidgets
+    from PySide import QtWidgets
 except ImportError:
-    from PySide import QtCore, QtWidgets
+    from PySide import QtWidgets
 
 AXES = 'XYZ'
 
@@ -183,7 +183,7 @@ def prepare_opposite(array):
     elements = list(getattr(array, 'ElementList', []))
     if len(elements) != 2:
         raise RuntimeError('O FreeCAD não disponibilizou as duas ocorrências da matriz.')
-    for element, scale in zip(elements, scales):
+    for element, scale in zip(elements, scales, strict=False):
         if not hasattr(element, 'ScaleVector'):
             raise RuntimeError('A ocorrência não oferece escala vetorial compatível.')
         element.ScaleVector = scale
@@ -192,7 +192,7 @@ def prepare_opposite(array):
     if hasattr(array, 'AlwaysSyncPlacement'):
         array.AlwaysSyncPlacement = True
     doc.recompute()
-    for element, scale in zip(elements, scales):
+    for element, scale in zip(elements, scales, strict=False):
         actual = element.ScaleVector
         if any(abs(getattr(actual, axis) - getattr(scale, axis)) > 1e-9 for axis in 'xyz'):
             raise RuntimeError('O FreeCAD não preservou a escala da ocorrência.')
@@ -638,7 +638,7 @@ class MatrixDialog(QtWidgets.QDialog):
             self.input_header.setText(['Intervalo (mm)', 'Vão (mm)', 'Total desejado (mm)'][mode_index])
         counts, steps, totals, gaps = self.data()
         for i in range(3):
-            for label, val in zip(self.results[i], [abs(steps[i]), gaps[i], totals[i]]):
+            for label, val in zip(self.results[i], [abs(steps[i]), gaps[i], totals[i]], strict=False):
                 label.setText(fmt(val) + ' mm')
             self.results[i][1].setText(fmt(gaps[i]) + ' mm' if counts[i] > 1 else '—')
 
@@ -712,7 +712,7 @@ class MatrixDialog(QtWidgets.QDialog):
             if p is not None:
                 p.addObject(array)
 
-        for a, count, vector in zip(AXES, counts, vectors):
+        for a, count, vector in zip(AXES, counts, vectors, strict=False):
             setattr(array, 'Number' + a, count)
             setattr(array, 'Interval' + a, vector)
 
@@ -838,7 +838,7 @@ class MatrixDialog(QtWidgets.QDialog):
                     if p is not None:
                         p.addObject(array)
 
-                for axis, count, vector in zip(AXES, counts, vectors):
+                for axis, count, vector in zip(AXES, counts, vectors, strict=False):
                     setattr(array, 'Number' + axis, count)
                     setattr(array, 'Interval' + axis, vector)
 

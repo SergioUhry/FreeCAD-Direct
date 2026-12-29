@@ -2,6 +2,18 @@
 
 As alterações são apresentadas por versão, da mais recente para a mais antiga.
 
+## 0.16.0 — 28/12/2026
+
+### Revisão do catálogo — L4 e L5
+
+- **L4 — estilo**: 253 achados de E701/E702 (mais de um comando na mesma linha)
+  quebrados com validação de AST; `except:` pelado trocado por `except Exception:`;
+  `raise ... from ...`; `zip(..., strict=False)`; variáveis não usadas e nome ambíguo (`l`)
+  corrigidos; imports sobrando removidos. O ruff passa limpo com E, F e B (E501 ignorado).
+- **L5 — testes**: `tests/test_geometria.py` cobrindo `measure`, `fmt`,
+  `medidas_da_matriz` e `internal_name` (9 novos testes, total 21).
+- **Qualidade**: `pyproject.toml` passa a rodar E, F e B no ruff; CI com ruff, bandit e testes.
+
 ## 0.15.0 — 28/12/2026
 
 ### Revisão do catálogo — M3: Base_Direct conforme a semântica PartDesign
