@@ -16,6 +16,7 @@ import Part
 
 from PySide import QtWidgets
 from .diagnostics import registrar_falha
+from .i18n import tr
 
 
 # Tipos que aceitam receber Shape novo sem perder a identidade da peça.
@@ -146,7 +147,7 @@ def executar(peca1, peca2, manter_molde=True):
 class Dialogo(QtWidgets.QDialog):
     def __init__(self, objetos, parent=None):
         super().__init__(parent or Gui.getMainWindow())
-        self.setWindowTitle("Direct - Recorte com Molde")
+        self.setWindowTitle(tr("Direct - Recorte com Molde"))
         self.resize(470, 240)
         self.objetos = objetos
 
@@ -167,12 +168,12 @@ class Dialogo(QtWidgets.QDialog):
         if len(objetos) >= 2:
             self.combo_peca2.setCurrentIndex(1)
 
-        self.caixa_molde = QtWidgets.QCheckBox("Deixar o molde visível")
+        self.caixa_molde = QtWidgets.QCheckBox(tr("Deixar o molde visível"))
         self.caixa_molde.setChecked(True)
 
-        form.addRow("Peça 1 (recebe o recorte):", self.combo_peca1)
-        form.addRow("Peça 2 (molde):", self.combo_peca2)
-        form.addRow("", self.caixa_molde)
+        form.addRow(tr("Peça 1 (recebe o recorte):"), self.combo_peca1)
+        form.addRow(tr("Peça 2 (molde):"), self.combo_peca2)
+        form.addRow(tr(""), self.caixa_molde)
         layout.addLayout(form)
 
         botoes = QtWidgets.QDialogButtonBox(

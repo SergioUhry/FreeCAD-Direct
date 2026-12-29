@@ -24,6 +24,7 @@ from pivy import coin
 
 from PySide import QtCore, QtGui, QtWidgets
 from .diagnostics import registrar_falha
+from .i18n import tr
 
 
 GROUP_NAME = "Direct_Guias_Referencia"
@@ -1570,8 +1571,8 @@ class DirectGuideTool(QtCore.QObject):
         layout.setContentsMargins(7, 3, 7, 3)
         layout.setSpacing(4)
 
-        tape = QtWidgets.QLabel("📏")
-        tape.setToolTip("Medida da Linha Guia")
+        tape = QtWidgets.QLabel(tr("📏"))
+        tape.setToolTip(tr("Medida da Linha Guia"))
 
         edit = DirectGuideMeasureEdit(self)
         edit.setFixedWidth(82)
@@ -1586,7 +1587,7 @@ class DirectGuideTool(QtCore.QObject):
             registrar_falha("guide_line.py:1583", exc)
         edit.textChanged.connect(self._on_measure_text_changed)
 
-        unit_lbl = QtWidgets.QLabel("mm")
+        unit_lbl = QtWidgets.QLabel(tr("mm"))
 
         layout.addWidget(tape)
         layout.addWidget(edit)

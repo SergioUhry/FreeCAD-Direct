@@ -3,6 +3,7 @@ import FreeCAD as App
 import FreeCADGui as Gui
 import Part
 from .diagnostics import registrar_falha
+from .i18n import tr
 
 try:
     from PySide import QtCore, QtWidgets
@@ -42,7 +43,7 @@ class DialogoMatriz(QtWidgets.QDialog):
         valores_iniciais = valores_iniciais or {}
         self.tamanho_furo_x = float(tamanho_furo_x)
         self.tamanho_furo_y = float(tamanho_furo_y)
-        self.setWindowTitle("Matriz de furacao leve X/Y")
+        self.setWindowTitle(tr("Matriz de furacao leve X/Y"))
         self.setMinimumWidth(640)
 
         titulo = QtWidgets.QLabel(
@@ -143,7 +144,7 @@ class DialogoMatriz(QtWidgets.QDialog):
         layout.addWidget(titulo)
         layout.addWidget(explicacao)
         layout.addSpacing(6)
-        layout.addWidget(QtWidgets.QLabel("Preenchimento:"))
+        layout.addWidget(QtWidgets.QLabel(tr("Preenchimento:")))
         layout.addWidget(self.modo)
         layout.addLayout(grade)
         layout.addWidget(self.centralizar)

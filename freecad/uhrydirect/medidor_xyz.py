@@ -21,6 +21,7 @@ import math
 
 from PySide import QtWidgets, QtCore
 from .diagnostics import registrar_falha
+from .i18n import tr
 
 
 DOCK_NAME = "MedidorXYZDock_Uhry"
@@ -258,7 +259,7 @@ class MedidorXYZDock(QtWidgets.QDockWidget):
         self.info.setWordWrap(True)
         layout.addWidget(self.info)
 
-        self.btn_medir = QtWidgets.QPushButton("Medir seleção")
+        self.btn_medir = QtWidgets.QPushButton(tr("Medir seleção"))
         self.btn_medir.setStyleSheet(
             "font-weight:bold; padding:5px; background-color:#1976D2; "
             "color:white; border-radius:4px;"
@@ -276,16 +277,16 @@ class MedidorXYZDock(QtWidgets.QDockWidget):
         self.chk_y, self.lbl_y = self._measure_widget(True)
         self.chk_z, self.lbl_z = self._measure_widget(True)
 
-        form.addRow("3D:", self._wrap_measure(self.chk_dist, self.lbl_dist))
-        form.addRow("X:", self._wrap_measure(self.chk_x, self.lbl_x))
-        form.addRow("Y:", self._wrap_measure(self.chk_y, self.lbl_y))
-        form.addRow("Z:", self._wrap_measure(self.chk_z, self.lbl_z))
+        form.addRow(tr("3D:"), self._wrap_measure(self.chk_dist, self.lbl_dist))
+        form.addRow(tr("X:"), self._wrap_measure(self.chk_x, self.lbl_x))
+        form.addRow(tr("Y:"), self._wrap_measure(self.chk_y, self.lbl_y))
+        form.addRow(tr("Z:"), self._wrap_measure(self.chk_z, self.lbl_z))
         layout.addLayout(form)
 
         buttons = QtWidgets.QHBoxLayout()
         buttons.setSpacing(4)
 
-        self.btn_cotas = QtWidgets.QPushButton("Criar cotas")
+        self.btn_cotas = QtWidgets.QPushButton(tr("Criar cotas"))
         self.btn_cotas.setToolTip(
             "Cria no 3D somente as cotas marcadas. Atalho: Ctrl+Alt+D"
         )
@@ -293,8 +294,8 @@ class MedidorXYZDock(QtWidgets.QDockWidget):
         self.btn_cotas.clicked.connect(self.criar_cotas)
         buttons.addWidget(self.btn_cotas)
 
-        self.btn_apagar = QtWidgets.QPushButton("Apagar")
-        self.btn_apagar.setToolTip("Apaga todas as cotas criadas pelo Medidor XYZ Pro")
+        self.btn_apagar = QtWidgets.QPushButton(tr("Apagar"))
+        self.btn_apagar.setToolTip(tr("Apaga todas as cotas criadas pelo Medidor XYZ Pro"))
         self.btn_apagar.clicked.connect(self.apagar_cotas)
         buttons.addWidget(self.btn_apagar)
 
@@ -310,7 +311,7 @@ class MedidorXYZDock(QtWidgets.QDockWidget):
     def _measure_widget(self, checked=False):
         chk = QtWidgets.QCheckBox()
         chk.setChecked(bool(checked))
-        chk.setToolTip("Criar esta cota no modelo 3D")
+        chk.setToolTip(tr("Criar esta cota no modelo 3D"))
 
         field = QtWidgets.QLineEdit()
         field.setReadOnly(True)

@@ -5,6 +5,7 @@ import json, re, unicodedata, traceback, os
 import FreeCAD as App
 import FreeCADGui as Gui
 from PySide import QtWidgets, QtCore, QtGui
+from .i18n import tr
 
 TYPES={'Comprimento (mm)':'App::PropertyLength','Ângulo (graus)':'App::PropertyAngle','Número':'App::PropertyFloat'}
 _PANEL=None; _DOCK=None; _OBS=None; _FILTER=None; _TIMER=None; _ACTION=None
@@ -82,23 +83,23 @@ class Panel(QtWidgets.QWidget):
     def __init__(self,doc):
         super().__init__(); self.doc=doc; self.current=None; self.targets=[]
         lay=QtWidgets.QVBoxLayout(self)
-        self.scope=QtWidgets.QComboBox(); lay.addWidget(QtWidgets.QLabel('Escopo das variáveis:')); lay.addWidget(self.scope)
+        self.scope=QtWidgets.QComboBox(); lay.addWidget(QtWidgets.QLabel(tr('Escopo das variáveis:'))); lay.addWidget(self.scope)
         self.params=QtWidgets.QComboBox(); lay.addWidget(self.params)
         form=QtWidgets.QFormLayout(); lay.addLayout(form)
-        self.name=QtWidgets.QLineEdit(); form.addRow('Nome do parâmetro:',self.name)
-        self.kind=QtWidgets.QComboBox(); self.kind.addItems(list(TYPES)); form.addRow('Tipo:',self.kind)
-        self.value=QtWidgets.QDoubleSpinBox(); self.value.setRange(-1e9,1e9); self.value.setDecimals(4); form.addRow('Valor:',self.value)
-        self.formula=QtWidgets.QLineEdit(); self.formula.setPlaceholderText('Ex.: {Projeto / Largura} - 2 * 5mm'); form.addRow('Fórmula:',self.formula)
-        self.ref=QtWidgets.QComboBox(); form.addRow('Parâmetro para inserir:',self.ref)
-        b=QtWidgets.QPushButton('Inserir parâmetro na fórmula'); b.clicked.connect(self.insert_ref); form.addRow(b)
-        save=QtWidgets.QPushButton('Salvar parâmetro e recalcular'); save.clicked.connect(self.save_param); form.addRow(save)
+        self.name=QtWidgets.QLineEdit(); form.addRow(tr('Nome do parâmetro:'),self.name)
+        self.kind=QtWidgets.QComboBox(); self.kind.addItems(list(TYPES)); form.addRow(tr('Tipo:'),self.kind)
+        self.value=QtWidgets.QDoubleSpinBox(); self.value.setRange(-1e9,1e9); self.value.setDecimals(4); form.addRow(tr('Valor:'),self.value)
+        self.formula=QtWidgets.QLineEdit(); self.formula.setPlaceholderText('Ex.: {Projeto / Largura} - 2 * 5mm'); form.addRow(tr('Fórmula:'),self.formula)
+        self.ref=QtWidgets.QComboBox(); form.addRow(tr('Parâmetro para inserir:'),self.ref)
+        b=QtWidgets.QPushButton(tr('Inserir parâmetro na fórmula')); b.clicked.connect(self.insert_ref); form.addRow(b)
+        save=QtWidgets.QPushButton(tr('Salvar parâmetro e recalcular')); save.clicked.connect(self.save_param); form.addRow(save)
         self.status=QtWidgets.QLabel(); self.status.setWordWrap(True); form.addRow(self.status)
-        g=QtWidgets.QGroupBox('Vincular a uma medida do 3D'); gl=QtWidgets.QFormLayout(g); lay.addWidget(g)
-        self.target=QtWidgets.QComboBox(); gl.addRow('Objeto / Sketch:',self.target)
-        self.path=QtWidgets.QComboBox(); self.path.setEditable(True); self.path.setInsertPolicy(QtWidgets.QComboBox.NoInsert); gl.addRow('Medida:',self.path)
+        g=QtWidgets.QGroupBox(tr('Vincular a uma medida do 3D')); gl=QtWidgets.QFormLayout(g); lay.addWidget(g)
+        self.target=QtWidgets.QComboBox(); gl.addRow(tr('Objeto / Sketch:'),self.target)
+        self.path=QtWidgets.QComboBox(); self.path.setEditable(True); self.path.setInsertPolicy(QtWidgets.QComboBox.NoInsert); gl.addRow(tr('Medida:'),self.path)
         try: self.path.lineEdit().setPlaceholderText('Escolha a medida ou digite a propriedade')
         except Exception: pass
-        bind=QtWidgets.QPushButton('Vincular medida ao parâmetro'); bind.clicked.connect(self.bind); gl.addRow(bind)
+        bind=QtWidgets.QPushButton(tr('Vincular medida ao parâmetro')); bind.clicked.connect(self.bind); gl.addRow(bind)
         self.info=QtWidgets.QLabel(); self.info.setWordWrap(True); gl.addRow(self.info)
         self.scope.currentIndexChanged.connect(self.reload_params); self.params.currentIndexChanged.connect(self.load_param); self.target.currentIndexChanged.connect(self.target_changed); self.path.currentIndexChanged.connect(self.show_existing)
         self.reload_all()
@@ -314,7 +315,7 @@ def _ensure_toolbar():
         except Exception:pass
     QAction=getattr(QtGui,'QAction',None) or getattr(QtWidgets,'QAction',None)
     if QAction is None:return
-    act=QAction(QtGui.QIcon(icon_path()),'Parâmetros',tb);act.setObjectName('UhryDirect_Parameters_Action');act.setToolTip('Parâmetros e vínculos paramétricos Direct');act.triggered.connect(lambda:Gui.runCommand('UhryDirect_Parameters',0))
+    act=QAction(QtGui.QIcon(icon_path()),'Parâmetros',tb);act.setObjectName('UhryDirect_Parameters_Action');act.setToolTip(tr('Parâmetros e vínculos paramétricos Direct'));act.triggered.connect(lambda:Gui.runCommand('UhryDirect_Parameters',0))
     actions=tb.actions();tb.insertAction(actions[0],act) if actions else tb.addAction(act);_ACTION=act
 
 def install():

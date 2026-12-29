@@ -2,6 +2,15 @@
 
 As alterações são apresentadas por versão, da mais recente para a mais antiga.
 
+## 0.14.1 — 28/12/2026
+
+### Revisão do catálogo — M8 (diálogos, primeira leva)
+
+- Textos de diálogo passam pelo tradutor em: `matriz_leve`, `matriz_furacao`,
+  `medidor_xyz`, `parameters_panel`, `guide_line` e `recorte_molde` — títulos, rótulos,
+  botões, caixas de seleção e itens de lista.
+- Os demais módulos e as mensagens de log/status seguem com texto literal.
+
 ## 0.14.0 — 28/12/2026
 
 ### Revisão do catálogo — M8 (início) e empacotamento

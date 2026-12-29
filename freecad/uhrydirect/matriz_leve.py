@@ -23,6 +23,7 @@ import FreeCADGui as Gui
 import Part
 from draftmake.make_orthoarray import make_ortho_array
 from .diagnostics import registrar_falha
+from .i18n import tr
 
 try:
     from PySide import QtCore, QtWidgets
@@ -383,7 +384,7 @@ class MatrixDialog(QtWidgets.QDialog):
         self.box = bbox_for(source)
         self._array_is_opposite = is_opposite_array(array)
 
-        self.setWindowTitle('Matriz Leve — ' + ('Editar' if array else 'Criar'))
+        self.setWindowTitle(tr('Matriz Leve — ' + ('Editar' if array else 'Criar')))
         self.resize(860, 500)
         layout = QtWidgets.QVBoxLayout(self)
 
@@ -396,7 +397,7 @@ class MatrixDialog(QtWidgets.QDialog):
         # Mostra as dimensões máximas reais da seleção antes de preencher a matriz.
         # Para uma peça: limites externos da peça. Para uma matriz: limites externos
         # atuais do conjunto selecionado. Isso facilita calcular passo/vão desejado.
-        size_box = QtWidgets.QGroupBox('Dimensões máximas da seleção')
+        size_box = QtWidgets.QGroupBox(tr('Dimensões máximas da seleção'))
         size_layout = QtWidgets.QHBoxLayout(size_box)
         self.max_size_labels = []
         for i, axis in enumerate(AXES):
@@ -408,23 +409,23 @@ class MatrixDialog(QtWidgets.QDialog):
         layout.addWidget(size_box)
 
         # Modo especial: par oposto / esquerda-direita.
-        special_box = QtWidgets.QGroupBox('Duplicação especial')
+        special_box = QtWidgets.QGroupBox(tr('Duplicação especial'))
         special_layout = QtWidgets.QHBoxLayout(special_box)
-        self.opposite = QtWidgets.QCheckBox('2ª peça com face oposta (matriz nativa)')
+        self.opposite = QtWidgets.QCheckBox(tr('2ª peça com face oposta (matriz nativa)'))
         self.opposite.setToolTip(
             'Cria a peça original + uma segunda peça espelhada.\n'
             'Ideal para pares esquerda/direita, como catracas, suportes e ferragens.'
         )
         self.opposite_axis = QtWidgets.QComboBox()
-        self.opposite_axis.addItems(['X', 'Y', 'Z'])
-        self.opposite_axis.setToolTip('Eixo em que a segunda peça ficará em relação à original.')
+        self.opposite_axis.addItems([tr('X'), tr('Y'), tr('Z')])
+        self.opposite_axis.setToolTip(tr('Eixo em que a segunda peça ficará em relação à original.'))
         special_layout.addWidget(self.opposite, 1)
-        special_layout.addWidget(QtWidgets.QLabel('Eixo da duplicata:'))
+        special_layout.addWidget(QtWidgets.QLabel(tr('Eixo da duplicata:')))
         special_layout.addWidget(self.opposite_axis)
         layout.addWidget(special_box)
 
         self.mode = QtWidgets.QComboBox()
-        self.mode.addItems(['Preencher por intervalo', 'Preencher por vão', 'Preencher por total'])
+        self.mode.addItems([tr('Preencher por intervalo'), tr('Preencher por vão'), tr('Preencher por total')])
         
         saved_mode = property_value(array, 'UhryModoEntrada', None)
         if saved_mode is None:
@@ -497,7 +498,7 @@ class MatrixDialog(QtWidgets.QDialog):
             value.valueChanged.connect(self.refresh)
             rev.toggled.connect(self.refresh)
 
-        self.auto = QtWidgets.QCheckBox('Nome automático: quantidade × nome da peça')
+        self.auto = QtWidgets.QCheckBox(tr('Nome automático: quantidade × nome da peça'))
         automatic = property_value(array, 'UhryNomeAutomatico', True)
         if array and property_value(array, 'UhryUltimoNome', '') != array.Label:
             automatic = False
@@ -934,8 +935,8 @@ def run():
             dialog.opposite.setChecked(False)
             dialog.opposite.setEnabled(False)
             dialog.opposite_axis.setEnabled(False)
-            dialog.opposite.setToolTip('A origem já é uma matriz. Esta etapa repete o conjunto inteiro.')
-            dialog.setWindowTitle('Matriz Leve — Criar matriz sobre matriz')
+            dialog.opposite.setToolTip(tr('A origem já é uma matriz. Esta etapa repete o conjunto inteiro.'))
+            dialog.setWindowTitle(tr('Matriz Leve — Criar matriz sobre matriz'))
         except Exception as exc:
             registrar_falha("matriz_leve.py:937", exc)
 

@@ -116,9 +116,9 @@ class DirectWorkbench(Workbench):
         return "Gui::PythonWorkbench"
 
 
-FreeCADDirectWorkbench.MenuText = tr("Direct")
+DirectWorkbench.MenuText = tr("Direct")
 DirectWorkbench.ToolTip = tr("Modelagem direta, linhas guia, posicionamento e medição")
 
-Gui.addWorkbench(DirectWorkbench())
+FreeCADGui.addWorkbench(DirectWorkbench())
 
 
