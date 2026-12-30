@@ -8,11 +8,26 @@ subelementos do Draft mantém o comportamento nativo.
 
 import FreeCAD as App
 import FreeCADGui as Gui
-import DraftVecUtils
 
-from draftguitools import gui_move
-from draftguitools import gui_trackers as trackers
-from draftutils.translate import translate
+try:
+    import DraftVecUtils
+    from draftguitools import gui_move
+    from draftguitools import gui_trackers as trackers
+    from draftutils.translate import translate
+    _GuiMoveBase = gui_move.Move
+except Exception:
+    # Em console (FreeCADCmd) o Draft não tem a parte de interface.
+    # O módulo continua importável para o backend poder ser testado;
+    # a classe interativa só é registrada no FreeCAD com interface.
+    DraftVecUtils = None
+    gui_move = None
+    trackers = None
+
+    def translate(context, text):
+        """Sem Draft, o texto segue sem tradução."""
+        return text
+
+    _GuiMoveBase = object
 
 from .adapters.draft import ensure_draft_runtime
 from .diagnostics import registrar_falha
@@ -410,7 +425,7 @@ def move_objects_by_name(names, vector, copy=False):
 # GUI: Draft Move nativo + backend Direct
 # ============================================================
 
-class DirectMoveCommand(gui_move.Move):
+class DirectMoveCommand(_GuiMoveBase):
     """
     Mantém a experiência do Draft Move, trocando apenas a resolução/cópia.
 
@@ -525,11 +540,11 @@ class DirectMoveCommand(gui_move.Move):
 
         cmd_name = translate("draft", "Copy" if copy else "Move")
 
-        Gui.addModule("uhrydirect.move")
+        Gui.addModule("freecad.uhrydirect.move")
 
         vector_text = DraftVecUtils.toString(self.vector)
         cmd = (
-            "uhrydirect.move.move_objects_by_name("
+            "freecad.uhrydirect.move.move_objects_by_name("
             + repr(names)
             + ", "
             + vector_text

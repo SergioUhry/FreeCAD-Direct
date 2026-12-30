@@ -390,7 +390,7 @@ def _executar_escolhido(doc_name, obj_name):
 
 def iniciar_selecao():
     """Ícone/F8 -> próximo clique em objeto -> executar sem diálogo modal."""
-    global _selecionador, _filtro_escape
+    global _selecionador, _filtro_escape, _observador_documento
     if _selecionador is not None:
         cancelar_selecao("Direct: seleção cancelada.")
         return

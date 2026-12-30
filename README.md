@@ -2,13 +2,13 @@
 
 Workbench para FreeCAD voltada a modelagem direta, criação e edição de peças, posicionamento, linhas guia, medição e matrizes.
 
-**Versão:** 0.9.13
+**Versão:** 0.17.0
 
 **Ambiente de referência:** FreeCAD 1.1.3 no Linux
 
 **Licença:** LGPL-2.1-or-later
 
-Este manual corresponde ao conjunto de comandos da versão 0.9.13, incluindo gerenciamento de visibilidade por peça e por ramo da árvore. Consulte o [histórico de versões](CHANGELOG.md) para identificar as alterações entre publicações.
+Este manual corresponde ao conjunto de comandos da versão 0.17.0, incluindo gerenciamento de visibilidade por peça e por ramo da árvore. Consulte o [histórico de versões](CHANGELOG.md) para identificar as alterações entre publicações.
 
 ## Objetivo
 
@@ -459,9 +459,20 @@ Subtração em que o **molde não é consumido** e nenhuma peça extra é criada
 2. execute **Recorte com Molde**;
 3. confirme no diálogo qual é qual e se o molde deve ficar visível.
 
-A peça 1 continua sendo a mesma peça, apenas com o material removido; a peça 2
-fica inteira e independente. Não nasce objeto de resultado nem contêiner: a
-árvore do projeto continua com as duas peças.
+A peça 1 precisa ser um objeto simples (`Part::Feature`). A geometria é
+substituída no próprio objeto, preservando rótulo, posição na árvore e
+vínculos; o molde (peça 2) fica inteiro e independente.
+
+Objetos paramétricos (`Part::Box`, `Part::Cylinder` etc.) e recursos do
+PartDesign (Body, Pad, Pocket etc.) são recusados com uma mensagem clara: para
+alterá-los seria preciso substituir ou remover recursos e perder histórico. Use
+**Part > Cópia simples** na peça 1 e repita o recorte na cópia.
+
+Posição e rotação de contêineres (`App::Part`, Body) são respeitadas: as duas
+formas são lidas no referencial global e o resultado é devolvido ao referencial
+local da peça 1. Se as peças não se cruzarem, nada é alterado; qualquer falha
+cancela a transação e a operação inteira fica em um único passo de
+Desfazer/Refazer.
 
 ### Mover por Pontos
 
@@ -1077,13 +1088,17 @@ Para comunicar um problema, informe a versão do FreeCAD, o sistema operacional,
 - Ocultação temporária de sólidos à frente do plano de edição e restauração ao sair.
 - Linha Guia em modo direto, Snap Cruzamento de Guias exclusivo e integração com Mover por Pontos.
 
+## Testes e publicação
+
+A verificação automática, a lista manual da interface e a rotina de publicação estão em [docs/CHECKLIST_RELEASE.md](docs/CHECKLIST_RELEASE.md).
+
 ## Compatibilidade
 
 A interface pública da bancada usa o nome **Direct**.
 
 Alguns nomes de propriedades, comandos e módulos internos anteriores são mantidos para preservar compatibilidade com documentos já criados. Esses identificadores não alteram o nome exibido da bancada.
 
-O pacote declara a versão 0.9.13 e tem FreeCAD 1.1+ como alvo. O ambiente usado como referência operacional nesta revisão é FreeCAD 1.1.3 no Linux. Isso não representa uma validação completa em todas as versões, sistemas operacionais ou estruturas de documento.
+O pacote declara a versão 0.17.0 e tem FreeCAD 1.1+ como alvo. O ambiente usado como referência operacional nesta revisão é FreeCAD 1.1.3 no Linux. Isso não representa uma validação completa em todas as versões, sistemas operacionais ou estruturas de documento.
 
 ## Licença
 

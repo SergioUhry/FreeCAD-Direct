@@ -2,6 +2,29 @@
 
 As alterações são apresentadas por versão, da mais recente para a mais antiga.
 
+## 0.17.0 — 30/12/2026
+
+### Segunda revisão do catálogo — A, B, C, D e E
+
+- **A**: Move by Points volta a chamar o módulo existente
+  (`freecad.uhrydirect.move`) nos dois pontos; o módulo importa em console, sem
+  depender da parte gráfica do Draft.
+- **B**: Recorte com Molde aceita apenas `Part::Feature` como peça 1; Body, Pad,
+  `Part::Box` e outros paramétricos são recusados com aviso, sem alterar o
+  documento. Formas são lidas no referencial global (contêineres deslocados e
+  rotacionados) e o resultado volta ao referencial local; ausência de
+  interseção não altera nada; qualquer falha cancela a transação. O manual
+  descreve as limitações.
+- **C**: Bandit passa a analisar `freecad/`; testes reais em `FreeCADCmd` para
+  caminhos de importação, fixture salvo pela 0.12.1, Recorte com Molde, Move by
+  Points e transação da Base_Direct; checklist manual e rotina de release em
+  `docs/CHECKLIST_RELEASE.md`.
+- **D**: o observador de documento do Mostrar Ramo está no `global` e é
+  removido ao cancelar; o painel de Parâmetros reinstala o observador de seleção
+  ao reabrir e solta o painel quando o documento fecha.
+- **E**: a Base_Direct não abre mais transação em `onChanged`; a transação
+  pertence ao comando ou ao editor que alterou a propriedade.
+
 ## 0.16.1 — 28/12/2026
 
 ### Ajustes finais do M4 e M5

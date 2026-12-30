@@ -2,12 +2,15 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 """Recorte com Molde (Direct).
 
-Subtrai da **peça 1** o espaço ocupado pela **peça 2**, sem consumir o molde e
-sem criar peça extra: a peça 1 continua sendo a mesma peça, só modificada, e a
-peça 2 permanece inteira e independente.
+Subtrai da peça 1 o espaço ocupado pela peça 2, sem consumir o molde e sem
+criar peça extra. A peça 1 precisa ser um objeto simples (Part::Feature): a
+geometria é trocada no próprio objeto, preservando rótulo, posição na árvore
+e vínculos.
 
-Diferença para o boleano do Part: não nasce um objeto novo de resultado nem um
-contêiner com três itens — o projeto continua com as duas peças.
+Objetos paramétricos (Part::Box, Part::Cylinder, PartDesign Body/Pad/Pocket
+etc.) não são aceitos como peça 1: alterá-los exigiria substituir ou remover
+recursos e perder histórico. Nesses casos a ferramenta recusa a operação e
+não toca no documento.
 """
 
 import FreeCAD as App
@@ -17,10 +20,7 @@ from PySide import QtWidgets
 from .diagnostics import registrar_falha
 from .i18n import tr
 
-
-# Tipos que aceitam receber Shape novo sem perder a identidade da peça.
-_TIPOS_EDITAVEIS = ("Part::Feature", "Part::FeaturePython", "Part::Compound",
-                    "Part::MultiFuse", "Part::MultiCommon")
+_TIPO_ACEITO = "Part::Feature"
 
 
 def _forma(obj):
@@ -38,122 +38,154 @@ def _forma(obj):
     return forma
 
 
-def _nome_livre(doc, base):
-    nome = base
-    numero = 1
-    while doc.getObject(nome) is not None:
-        numero += 1
-        nome = "%s%03d" % (base, numero)
-    return nome
+def _em_partdesign(obj):
+    """Verdadeiro quando o objeto pertence a um PartDesign::Body."""
+    try:
+        for pai in obj.InList:
+            if pai.TypeId.startswith("PartDesign::"):
+                return True
+            if getattr(pai, "TypeId", "") == "PartDesign::Body":
+                return True
+    except Exception:
+        pass
+    return False
 
 
-def _em_modo_local(obj):
-    """Devolve (shape_local, placement) para poder trocar a geometria sem mexer
-    na posição da peça."""
-    return obj.Shape.copy(), obj.Placement
+def _pais_contêiner(obj):
+    """Contêiner direto (App::Part, Body, grupo) que contém o objeto."""
+    for candidato in obj.InList:
+        grupo = getattr(candidato, "Group", None)
+        if grupo is not None and obj in grupo and hasattr(candidato, "Placement"):
+            return candidato
+    return None
 
 
-def _aplicar_na_peca(doc, peca, cortada):
-    """Troca a geometria da própria peça.
+def colocacao_global(obj):
+    """Colocação global do objeto, somando os contêineres até a raiz."""
+    total = App.Placement(obj.Placement)
+    atual = obj
+    for _ in range(64):
+        pai = _pais_contêiner(atual)
+        if pai is None:
+            break
+        total = App.Placement(pai.Placement).multiply(total)
+        atual = pai
+    return total
 
-    Em ``Part::Feature`` a troca é direta. Em primitivas paramétricas
-    (``Part::Box`` etc.) o Shape é recalculado, então a peça é substituída por
-    um ``Part::Feature`` com o mesmo rótulo e a mesma posição.
+
+def forma_global(obj):
+    """Forma do objeto no referencial global.
+
+    O TopoShape pode trazer a colocação própria embutida (é o caso das
+    primitivas Part::Box); zera essa colocação e aplica a global, para não
+    somar o placement duas vezes.
     """
-    rotulo_original = peca.Label
-    if peca.TypeId in _TIPOS_EDITAVEIS:
-        peca.Placement = App.Placement()
-        peca.Shape = cortada
-        try:
-            doc.recompute()
-        except Exception as exc:
-            registrar_falha("recorte_molde.py:67", exc)
-        if abs(peca.Shape.Volume - cortada.Volume) < 1e-6:
-            return peca, False
+    local = obj.Shape.copy()
+    local.Placement = App.Placement()
+    local.transformShape(colocacao_global(obj).toMatrix(), True)
+    return local
 
-    nova = doc.addObject("Part::Feature", _nome_livre(doc, peca.Name + "_rec"))
-    nova.Label = peca.Label + " (recorte)"
-    nova.Placement = App.Placement()
-    nova.Shape = cortada
-    # mantém a peça no mesmo lugar da árvore (dentro do mesmo grupo/Part)
-    try:
-        pai = None
-        for grupo in doc.Objects:
-            if getattr(grupo, "Group", None) and peca in grupo.Group:
-                pai = grupo
-                break
-        if pai is not None and hasattr(pai, "addObject"):
-            pai.addObject(nova)
-    except Exception as exc:
-        registrar_falha("recorte_molde.py:85", exc)
-    try:
-        if peca.ViewObject is not None:
-            peca.ViewObject.Visibility = False
-    except Exception as exc:
-        registrar_falha("recorte_molde.py:90", exc)
-    doc.removeObject(peca.Name)
-    nova.Label = rotulo_original     # retoma o nome da peça, agora sem conflito
-    doc.recompute()
-    return nova, True
+
+def _colocacao_dos_pais(obj):
+    """Colocação global sem a colocação própria do objeto."""
+    global_obj = colocacao_global(obj)
+    propria = App.Placement(obj.Placement)
+    return global_obj.multiply(propria.inverse())
+
+
+def validar_pecas(peca1, peca2):
+    """Valida os dois objetos e devolve a mensagem de erro, ou None."""
+    if peca1 is None or peca2 is None:
+        return "Selecione a peça 1 (recebe o recorte) e a peça 2 (molde)."
+    if peca1 is peca2:
+        return "Escolha duas peças diferentes."
+    if _forma(peca1) is None or _forma(peca2) is None:
+        return "As duas peças precisam ter geometria sólida."
+    if peca1.TypeId != _TIPO_ACEITO:
+        return (
+            "A peça 1 precisa ser um objeto simples (Part::Feature); "
+            "'%s' é %s. Objetos paramétricos e recursos PartDesign não são "
+            "alterados para não perder histórico. Use Part > Cópia simples "
+            "na peça 1 e repita o recorte na cópia." % (peca1.Label, peca1.TypeId))
+    if _em_partdesign(peca1):
+        return (
+            "A peça 1 '%s' pertence a um Body do PartDesign e não será alterada. "
+            "Use Part > Cópia simples e repita o recorte na cópia." % peca1.Label)
+    return None
 
 
 def executar(peca1, peca2, manter_molde=True):
-    """Recorta ``peca1`` com ``peca2`` mantendo o molde intacto.
-
-    Devolve ``(peca_recortada, volume_removido)``.
-    """
+    """Recorta ``peca1`` com ``peca2`` mantendo o molde intacto."""
     doc = App.ActiveDocument
     if doc is None:
         raise ValueError("Nenhum documento aberto.")
-    if peca1 is None or peca2 is None:
-        raise ValueError("Selecione a peça 1 (recebe o recorte) e a peça 2 (molde).")
-    if peca1 is peca2:
-        raise ValueError("Escolha duas peças diferentes.")
-    if _forma(peca1) is None or _forma(peca2) is None:
-        raise ValueError("As duas peças precisam ter geometria sólida.")
+    problema = validar_pecas(peca1, peca2)
+    if problema:
+        raise ValueError(problema)
 
     doc.openTransaction("Direct - Recorte com Molde")
     try:
-        volume_antes = peca1.Shape.Volume
-        cortada = peca1.Shape.cut(peca2.Shape)
-        if cortada.isNull() or cortada.Volume <= 0:
-            raise ValueError("O recorte não gerou sólido — confira a posição das peças.")
+        forma1 = forma_global(peca1)
+        forma2 = forma_global(peca2)
+        volume_antes = forma1.Volume
+        cortada_global = forma1.cut(forma2)
+        if cortada_global.isNull() or cortada_global.Volume <= 0:
+            raise ValueError(
+                "O recorte não gerou sólido — confira a posição das peças.")
+        if abs(cortada_global.Volume - volume_antes) < 1e-6:
+            raise ValueError(
+                "As peças não se cruzam: nenhum material seria removido. "
+                "Nada foi alterado.")
 
-        recortada, substituida = _aplicar_na_peca(doc, peca1, cortada)
+        # de volta para o referencial local do objeto (o contêiner continua
+        # aplicando a colocação dele uma única vez)
+        pais = _colocacao_dos_pais(peca1)
+        cortada_local = cortada_global.copy()
+        cortada_local.transformShape(pais.inverse().toMatrix(), True)
 
-        # o molde continua inteiro; a visibilidade é escolha do usuário
-        if peca2.ViewObject is not None:
-            peca2.ViewObject.Visibility = bool(manter_molde)
-        if recortada.ViewObject is not None:
-            recortada.ViewObject.Visibility = True
+        peca1.Placement = App.Placement()
+        peca1.Shape = cortada_local
+
+        try:
+            if peca2.ViewObject is not None:
+                peca2.ViewObject.Visibility = bool(manter_molde)
+            if peca1.ViewObject is not None:
+                peca1.ViewObject.Visibility = True
+        except Exception as exc:
+            registrar_falha("recorte_molde.py:159", exc)
 
         doc.recompute()
+        if not _forma(peca1):
+            raise ValueError("O recorte deixou a peça 1 sem sólido válido.")
         doc.commitTransaction()
     except Exception:
         try:
             doc.abortTransaction()
         except Exception as exc:
-            registrar_falha("recorte_molde.py:133", exc)
+            registrar_falha("recorte_molde.py:168", exc)
         raise
 
-    removido = volume_antes - cortada.Volume
+    removido = volume_antes - cortada_global.Volume
     App.Console.PrintMessage(
         "Direct - Recorte com Molde: %s recortada (%.1f mm3 removidos); "
-        "molde %s intacto.\n" % (recortada.Label, removido, peca2.Label))
-    return recortada, removido
+        "molde %s intacto.\n" % (peca1.Label, removido, peca2.Label))
+    return peca1, removido
 
 
 class Dialogo(QtWidgets.QDialog):
     def __init__(self, objetos, parent=None):
         super().__init__(parent or Gui.getMainWindow())
         self.setWindowTitle(tr("Direct - Recorte com Molde"))
-        self.resize(470, 240)
+        self.resize(470, 260)
         self.objetos = objetos
 
         layout = QtWidgets.QVBoxLayout(self)
         texto = QtWidgets.QLabel(
-            "Peça 1 perde o material onde a peça 2 ocupa espaço.\n"
-            "A peça 1 continua sendo a mesma peça; a peça 2 fica intacta.")
+            tr("Peça 1 perde o material onde a peça 2 ocupa espaço. A peça 1 "
+               "continua sendo o mesmo objeto (só Part::Feature) e a peça 2 "
+               "fica intacta.\n"
+               "Objetos paramétricos (Part::Box, Body, Pad etc.) são "
+               "recusados para não perder histórico."))
         texto.setWordWrap(True)
         layout.addWidget(texto)
 

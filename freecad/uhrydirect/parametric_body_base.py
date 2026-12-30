@@ -55,21 +55,9 @@ class ParametricBase:
         if prop in dict(getattr(source, 'ExpressionEngine', [])):
             self.sync_dimensions(obj)
             return
-        # Alterar outro objeto dentro de onChanged precisa de transação própria
-        # para não cair fora do histórico de desfazer.
-        documento = getattr(obj, 'Document', None)
-        abriu = False
-        if documento is not None and not getattr(documento, 'Transacting', False):
-            try:
-                documento.openTransaction('Base_Direct - dimensão da fonte')
-                abriu = True
-            except Exception:
-                abriu = False
-        try:
-            setattr(source, prop, getattr(obj, prop))
-        finally:
-            if abriu:
-                documento.commitTransaction()
+        # A transação pertence a quem alterou a propriedade (comando ou editor);
+        # abrir outra aqui poderia encerrar cedo a transação do usuário.
+        setattr(source, prop, getattr(obj, prop))
 
     def onDocumentRestored(self, obj):
         if 'SchemaVersion' not in obj.PropertiesList:
@@ -116,7 +104,7 @@ def create_base(body, source, copy_appearance):
         from .parametric_body_vp import ViewProviderParametricBase
     except Exception:
         ViewProviderParametricBase = None
-    if ViewProviderParametricBase is not None and hasattr(base, 'ViewObject'):
+    if ViewProviderParametricBase is not None and getattr(base, 'ViewObject', None) is not None:
         ViewProviderParametricBase(base.ViewObject)
     copy_appearance(source, base)
     try:

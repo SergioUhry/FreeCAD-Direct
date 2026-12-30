@@ -14,6 +14,7 @@ TYPES={'Comprimento (mm)':'App::PropertyLength','Ângulo (graus)':'App::Property
 _PANEL=None
 _DOCK=None
 _OBS=None
+_OBS_DOC=None
 
 def metadata(o):
     try:
@@ -393,14 +394,43 @@ class Panel(QtWidgets.QWidget):
                 pass
             QtWidgets.QMessageBox.critical(self,'Direct — Parâmetros',str(e))
 
+class _ObsDocumento:
+    """Fecha o painel e solta as referências quando o documento dele fecha."""
+    def slotClosedDocument(self, documento):
+        global _PANEL,_DOCK,_OBS,_OBS_DOC
+        if _PANEL is None or getattr(_PANEL,'doc',None) is None:
+            return
+        if _PANEL.doc.Name!=documento.Name:
+            return
+        if _OBS:
+            try:
+                Gui.Selection.removeObserver(_OBS)
+            except Exception:
+                pass
+            _OBS=None
+        try:
+            if _DOCK:
+                _DOCK.hide()
+                _DOCK.deleteLater()
+        except Exception:
+            pass
+        _DOCK=None
+        _PANEL=None
+    def slotDeletedDocument(self, documento):
+        self.slotClosedDocument(documento)
+    def slotActivatedDocument(self, documento):
+        pass
+    def slotChangedDocument(self,*args):
+        pass
+
 class Obs:
     def addSelection(self,d,o,s,p):
-        if _PANEL and _PANEL.doc.Name==d:
+        if _PANEL and getattr(_PANEL,'doc',None) is not None and _PANEL.doc.Name==d:
             obj=_PANEL.doc.getObject(o)
             QtCore.QTimer.singleShot(0,lambda:_PANEL.follow_selection(obj,s))
     def setSelection(self,d):
         try:
-            if not _PANEL or _PANEL.doc.Name!=d:
+            if not _PANEL or getattr(_PANEL,'doc',None) is None or _PANEL.doc.Name!=d:
                 return
             sel=Gui.Selection.getSelectionEx(d)
             if sel:
@@ -421,7 +451,7 @@ def _left():
         return QtCore.Qt.DockWidgetArea.LeftDockWidgetArea
 
 def show():
-    global _PANEL,_DOCK,_OBS
+    global _PANEL,_DOCK,_OBS,_OBS_DOC
     if App.ActiveDocument is None:
         raise ValueError('Abra ou crie um documento.')
     mw=Gui.getMainWindow()
@@ -447,17 +477,27 @@ def show():
                 except Exception:
                     pass
                 break
-        if _OBS:
-            try:
-                Gui.Selection.removeObserver(_OBS)
-            except Exception:
-                pass
-        _OBS=Obs()
-        Gui.Selection.addObserver(_OBS)
+    _garantir_observadores()
     _PANEL.reload_all()
     _DOCK.show()
     _DOCK.raise_()
     return _PANEL
+
+def _garantir_observadores():
+    """Registra os observadores que estiverem faltando (seleção e documento)."""
+    global _OBS,_OBS_DOC
+    if _OBS is None:
+        _OBS=Obs()
+        try:
+            Gui.Selection.addObserver(_OBS)
+        except Exception:
+            _OBS=None
+    if _OBS_DOC is None:
+        _OBS_DOC=_ObsDocumento()
+        try:
+            App.addDocumentObserver(_OBS_DOC)
+        except Exception:
+            _OBS_DOC=None
 
 def hide():
     global _OBS

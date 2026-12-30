@@ -230,6 +230,35 @@ class TestarMostrarRamo(unittest.TestCase):
         self.assertTrue(filtro.eventFilter(None, ev))
         self.assertEqual(self.selecao.observadores, [])
 
+    def test_observador_de_documento_global_e_removido(self):
+        adicionados, removidos = [], []
+        self.app.addDocumentObserver = adicionados.append
+        self.app.removeDocumentObserver = removidos.append
+        self.mod.iniciar_selecao()
+        observador = self.mod._observador_documento
+        self.assertIsNotNone(observador)
+        self.assertEqual(adicionados, [observador])
+        self.mod.cancelar_selecao()
+        self.assertEqual(removidos, [observador])
+        self.assertIsNone(self.mod._observador_documento)
+        # repetir não acumula observadores
+        self.mod.iniciar_selecao()
+        self.mod.cancelar_selecao()
+        self.mod.iniciar_selecao()
+        self.mod.cancelar_selecao()
+        self.assertEqual(len(adicionados), len(removidos))
+        self.assertEqual(len(self.selecao.observadores), 0)
+
+    def test_documento_fechado_cancela_a_espera(self):
+        self.app.addDocumentObserver = lambda *a: None
+        self.app.removeDocumentObserver = lambda *a: None
+        self.mod.iniciar_selecao()
+        observador = self.mod._observador_documento
+        self.assertIsNotNone(observador)
+        observador.slotClosedDocument(self.doc)
+        self.assertIsNone(self.mod._selecionador)
+        self.assertEqual(len(self.selecao.observadores), 0)
+
     def test_pocket_pode_representar_body(self):
         self.mod.mostrar_objeto(self.pocket)
         self.assertTrue(self.pocket.ViewObject.Visibility)
