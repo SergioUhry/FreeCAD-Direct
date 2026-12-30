@@ -32,6 +32,7 @@ def checar(nome, condicao, extra=""):
 def novo():
     d = App.newDocument("T")
     App.setActiveDocument(d.Name)
+    d.UndoMode = 1   # o teste de undo não depende da preferência do perfil
     return d
 
 

@@ -3,6 +3,7 @@
 
 Rodar com:  QT_QPA_PLATFORM=offscreen freecadcmd tests/freecad/test_painel_lifecycle.py
 """
+import os
 import sys
 from pathlib import Path
 
@@ -75,4 +76,6 @@ checar("fechar o documento remove a seleção", pp._OBS is None)
 
 print("FALHAS:", falhas if falhas else "nenhuma", flush=True)
 sys.stdout.flush()
-sys.exit(1 if falhas else 0)
+# O encerramento do Qt fora de tela pode derrubar o processo na saída;
+# o código de retorno é dado aqui, depois de imprimir o resultado.
+os._exit(1 if falhas else 0)

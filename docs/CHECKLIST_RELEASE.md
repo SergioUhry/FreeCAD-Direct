@@ -78,6 +78,8 @@ Marque o que foi feito:
 
 - A interface gráfica não é dirigida por script: a verificação manual é feita
   pelo mantenedor. Os itens da seção 2 são a lista mínima.
-- Não há execução dos testes de `tests/freecad` no GitHub Actions; eles rodam
-  na máquina de release, nas duas versões do FreeCAD. O CI cobre Ruff, Bandit
-  (`freecad/`) e os testes com stubs.
+- Os testes de `tests/freecad` rodam no GitHub Actions no workflow
+  `integration`, disparado por release publicada ou na mão
+  (`workflow_dispatch`), em FreeCAD 1.1.3 e 26.3. O CI de cada push
+  (`ci.yml`) cobre Ruff, Bandit (`freecad/`) e os testes com stubs; ele não
+  baixa o FreeCAD.

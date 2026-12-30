@@ -33,6 +33,7 @@ checar("módulo do comando importa", hasattr(modulo, "move_objects_by_name"))
 
 d = App.newDocument("T")
 App.setActiveDocument(d.Name)
+d.UndoMode = 1   # o teste de undo não depende da preferência do perfil
 pa = d.addObject("App::Part", "Parte")
 pa.Placement = App.Placement(App.Vector(100, 0, 0), App.Rotation(App.Vector(0, 0, 1), 90))
 a = d.addObject("Part::Feature", "A")

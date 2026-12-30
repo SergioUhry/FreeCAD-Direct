@@ -29,6 +29,7 @@ def checar(nome, condicao, extra=""):
 
 
 doc = App.newDocument("T")
+doc.UndoMode = 1   # o teste de undo não depende da preferência do perfil
 caixa = doc.addObject("Part::Box", "Caixa")
 caixa.Length = 100
 caixa.Width = 200

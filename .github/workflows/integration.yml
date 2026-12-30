@@ -1,0 +1,41 @@
+name: integration
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  freecadcmd:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - versao: "1.1.3"
+            arquivo: FreeCAD_1.1.3-Linux-x86_64-py311.AppImage
+          - versao: "26.3"
+            arquivo: FreeCAD_26.3-Linux-x86_64.AppImage
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar FreeCAD ${{ matrix.versao }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download "${{ matrix.versao }}" --repo FreeCAD/FreeCAD \
+            --pattern "${{ matrix.arquivo }}" --dir "$RUNNER_TEMP/freecad"
+          chmod +x "$RUNNER_TEMP/freecad/${{ matrix.arquivo }}"
+          cd "$RUNNER_TEMP/freecad"
+          "./${{ matrix.arquivo }}" --appimage-extract
+      - name: Testes reais em FreeCADCmd
+        env:
+          FREECAD_USER_HOME: ${{ runner.temp }}/fcuser
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          FREECADCMD="$RUNNER_TEMP/freecad/squashfs-root/usr/bin/freecadcmd"
+          for teste in tests/freecad/test_*.py; do
+            echo "::group::$teste"
+            "$FREECADCMD" "$teste"
+            echo "::endgroup::"
+          done
