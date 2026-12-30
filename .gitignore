@@ -18,6 +18,8 @@ dist/
 
 # Projetos de teste e cópias de segurança do FreeCAD
 *.FCStd
+# Fixtures versionados para os testes de compatibilidade
+!tests/fixtures/*.FCStd
 *.FCStd1
 *.FCBak
 
