@@ -43,8 +43,12 @@ d.recompute()
 antes = modulo._placement_global(a)
 # A string exata que o comando executa (Gui.addModule já importou o módulo).
 comando = "freecad.uhrydirect.move.move_objects_by_name(%r, App.Vector(10, 0, 0), copy=False)" % ([a.Name],)
+# Mesmo caminho do comando real: importa o módulo no namespace e executa a
+# string sem ter "freecad" previamente ligado.
+espaco = {"App": App}
+exec("import freecad.uhrydirect.move", espaco)
 d.openTransaction("Move by Points")
-exec(comando, {"App": App, "freecad": freecad})
+exec(comando, espaco)
 d.commitTransaction()
 depois = modulo._placement_global(a)
 checar("mover: deslocamento global +10 X",
@@ -53,7 +57,7 @@ checar("mover: deslocamento global +10 X",
 
 comando = "freecad.uhrydirect.move.move_objects_by_name(%r, App.Vector(0, 20, 0), copy=True)" % ([a.Name],)
 d.openTransaction("Copy with Move by Points")
-exec(comando, {"App": App, "freecad": freecad})
+exec(comando, espaco)
 d.commitTransaction()
 copias = [o for o in d.Objects if o is not a and o.TypeId == "Part::Feature"]
 checar("copiar cria uma cópia", len(copias) == 1)

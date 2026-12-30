@@ -555,7 +555,11 @@ class DirectMoveCommand(_GuiMoveBase):
 
         self.commit(
             cmd_name,
-            [cmd, "FreeCAD.ActiveDocument.recompute()"],
+            [
+                "import freecad.uhrydirect.move",
+                cmd,
+                "FreeCAD.ActiveDocument.recompute()",
+            ],
         )
 
 
