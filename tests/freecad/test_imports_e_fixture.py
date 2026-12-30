@@ -15,6 +15,14 @@ from pathlib import Path
 import FreeCAD as App
 
 RAIZ = Path(__file__).resolve().parents[2]
+if str(RAIZ) not in sys.path:
+    sys.path.insert(0, str(RAIZ))
+
+import freecad  # noqa: E402
+
+if str(RAIZ / "freecad") not in freecad.__path__:
+    freecad.__path__.insert(0, str(RAIZ / "freecad"))
+
 PACOTE = RAIZ / "freecad" / "uhrydirect"
 FIXTURE = RAIZ / "tests" / "fixtures" / "Base_Direct_pre013.FCStd"
 
