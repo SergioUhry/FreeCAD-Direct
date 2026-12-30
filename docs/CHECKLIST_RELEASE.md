@@ -22,6 +22,7 @@ freecadcmd tests/freecad/test_imports_e_fixture.py
 freecadcmd tests/freecad/test_recorte_molde.py
 freecadcmd tests/freecad/test_move_by_points.py
 freecadcmd tests/freecad/test_base_direct_transacao.py
+QT_QPA_PLATFORM=offscreen freecadcmd tests/freecad/test_painel_lifecycle.py
 ```
 
 Cada script sai com código 1 quando algo falha. Rode os quatro em cada versão
@@ -37,6 +38,8 @@ do FreeCAD suportada (1.1.x e a versão atual, 26.3).
   desfazer/refazer.
 - `test_base_direct_transacao.py`: mudar dimensão não abre nem encerra a
   transação do usuário e um único desfazer volta base e fonte.
+- `test_painel_lifecycle.py` (Qt fora de tela): mostrar/ocultar/mostrar de novo
+  e fechar o documento com o painel de Parâmetros aberto.
 
 ## 2. Verificação manual da interface (antes do release)
 
